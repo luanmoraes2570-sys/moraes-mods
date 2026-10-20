@@ -304,6 +304,18 @@ public class MainActivity extends Activity {
         l.addView(c2, mw(8));
 
         l.addView(linha(22, btn("COMEÇAR JOGO", true, v -> {
+                PackageManager pm = getPackageManager();
+    Intent q = new Intent(Intent.ACTION_MAIN);
+    q.addCategory(Intent.CATEGORY_LAUNCHER);
+    for (ResolveInfo r : pm.queryIntentActivities(q, 0)) {
+        String nome = r.loadLabel(pm).toString();
+        if (nome.toLowerCase().replace(" ", "").contains("riorise")) {
+            sp.edit().putString("pkg", r.activityInfo.packageName)
+                    .putString("label", nome).apply();
+            if (jogoValor != null) jogoValor.setText(nome);
+            break;
+        }
+    }
     startVigia();
     Intent i = getPackageManager().getLaunchIntentForPackage(sp.getString("pkg", ""));
     if (i != null) startActivity(i);
