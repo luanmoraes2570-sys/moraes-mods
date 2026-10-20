@@ -303,7 +303,11 @@ public class MainActivity extends Activity {
         c2.addView(ij);
         l.addView(c2, mw(8));
 
-        l.addView(linha(22, btn("ABRIR MENU FLUTUANTE", true, v -> abrirMenu())));
+        l.addView(linha(22, btn("COMEÇAR JOGO", true, v -> {
+    startVigia();
+    Intent i = getPackageManager().getLaunchIntentForPackage(sp.getString("pkg", ""));
+    if (i != null) startActivity(i);
+})));
         
         l.addView(linha(18,
                 btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
