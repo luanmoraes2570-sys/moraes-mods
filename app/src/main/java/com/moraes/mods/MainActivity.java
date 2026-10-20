@@ -304,29 +304,7 @@ public class MainActivity extends Activity {
         l.addView(c2, mw(8));
 
         l.addView(linha(22, btn("ABRIR MENU FLUTUANTE", true, v -> abrirMenu())));
-        l.addView(linha(10,
-                btn("ESCOLHER JOGO", false, v -> pick()),
-                btn("INICIAR VIGIA", false, v -> startVigia())));
-        l.addView(linha(10,
-                btn("PARAR VIGIA", false, v -> {
-                    stopService(new Intent(this, KeeperService.class));
-                    Toast.makeText(this, "Vigia parado", Toast.LENGTH_SHORT).show();
-                }),
-                btn("FECHAR MENU", false, v -> {
-                    stopService(new Intent(this, FloatingMenuService.class));
-                    Toast.makeText(this, "Menu fechado", Toast.LENGTH_SHORT).show();
-                })));
-
-        l.addView(secao("PERMISSÕES"));
-        l.addView(linha(8,
-                btn("USO", false, v -> startActivity(
-                        new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS))),
-                btn("SOBREPOR", false, v -> startActivity(
-                        new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                                Uri.parse("package:" + getPackageName())))),
-                btn("BATERIA", false, v -> startActivity(
-                        new Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)))));
-
+        
         l.addView(linha(18,
                 btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
                 btn("DISCORD", false, v -> abrirLink(DISCORD_URL))));
