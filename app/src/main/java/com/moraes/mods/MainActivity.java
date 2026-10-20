@@ -36,9 +36,9 @@ public class MainActivity extends Activity {
     static final String VERSAO = "1.0";
     // ==================================
 
-    static final int ACCENT = 0xFFF44B33;
-    static final int BG = 0xFF121212;
-    static final int CARD = 0xFF262626;
+    static final int ACCENT = 0xFFB46BFF;
+    static final int BG = 0xFF000000;
+    static final int CARD = 0xFF140E22;
     static final int TXT = 0xFFFFFFFF;
     static final int SUB = 0xFFB0B0B0;
 
