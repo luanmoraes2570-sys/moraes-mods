@@ -22,7 +22,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 public class FloatingMenuService extends Service {
-    static final int GREEN = 0xFF00FF78;
+    static final int GREEN = 0xFFB46BFF;
     WindowManager wm;
     LinearLayout root;
     LinearLayout panel;
