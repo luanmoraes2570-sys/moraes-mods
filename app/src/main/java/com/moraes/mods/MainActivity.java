@@ -32,7 +32,8 @@ import java.util.List;
 public class MainActivity extends Activity {
     // ===== EDITE AQUI: seus links =====
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
-    static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";static final String DISCORD_URL2 = "https://discord.gg/MNucwzuu28";
+    static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
+    static final String DISCORD_URL2 = "https://discord.gg/MNucwzuu28";
     static final String VERSAO = "1.0";
     // ==================================
 
@@ -256,8 +257,10 @@ public class MainActivity extends Activity {
         })));
 
         l.addView(linha(14,
-                btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
-                btn("DISCORD", false, v -> abrirLink(DISCORD_URL))));
+        btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
+        btn("DISCORD", false, v -> abrirLink(DISCORD_URL))));
+l.addView(linha(10,
+        btn("DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
 
         tela(l);
     }
