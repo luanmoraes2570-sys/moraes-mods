@@ -319,10 +319,6 @@ l.addView(linha(10,
             break;
         }
     }
-    startVigia();
-    Intent i = getPackageManager().getLaunchIntentForPackage(sp.getString("pkg", ""));
-    if (i != null) startActivity(i);
-})));
         
         l.addView(linha(18,
                 btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
