@@ -317,8 +317,6 @@ l.addView(linha(10,
                     .putString("label", nome).apply();
             if (jogoValor != null) jogoValor.setText(nome);
             break;
-        }
-    }
         
         l.addView(linha(18,
                 btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
