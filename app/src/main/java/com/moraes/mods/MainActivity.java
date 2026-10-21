@@ -1,7 +1,6 @@
 package com.moraes.mods;
 
 import android.app.Activity;
-import android.app.AlertDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -25,15 +24,11 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.List;
-
 public class MainActivity extends Activity {
     // ===== EDITE AQUI: seus links =====
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
-    static final String DISCORD_URL2 = "https://discord.gg/MNucwzuu28";
+    static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
     static final String VERSAO = "1.0";
     // ==================================
 
@@ -47,6 +42,7 @@ public class MainActivity extends Activity {
     String chave = "";
     boolean mostrar = false;
     TextView jogoValor;
+    int tentSobrepor = 0, tentUso = 0;
 
     int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
@@ -163,6 +159,35 @@ public class MainActivity extends Activity {
         }
     }
 
+    boolean temAcessoUso() {
+        android.app.AppOpsManager ops =
+                (android.app.AppOpsManager) getSystemService(APP_OPS_SERVICE);
+        int modo = ops.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
+                android.os.Process.myUid(), getPackageName());
+        return modo == android.app.AppOpsManager.MODE_ALLOWED;
+    }
+
+    void pedirPermissoes() {
+        if (!Settings.canDrawOverlays(this) && tentSobrepor < 3) {
+            tentSobrepor++;
+            Toast.makeText(this, "Ative: Permitir sobre outros apps", Toast.LENGTH_LONG).show();
+            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                    Uri.parse("package:" + getPackageName())));
+            return;
+        }
+        if (!temAcessoUso() && tentUso < 3) {
+            tentUso++;
+            Toast.makeText(this, "Ative o acesso de uso para o Moraes Mods", Toast.LENGTH_LONG).show();
+            try {
+                Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
+                i.setData(Uri.parse("package:" + getPackageName()));
+                startActivity(i);
+            } catch (Exception e) {
+                startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
+            }
+        }
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -190,6 +215,7 @@ public class MainActivity extends Activity {
             mostrarLogin("Sua chave expirou");
             return;
         }
+        if (!chave.isEmpty() && KeyCheck.diasRestantes(chave) >= 0) pedirPermissoes();
         if (jogoValor != null) jogoValor.setText(nomeJogo());
     }
 
@@ -254,13 +280,14 @@ public class MainActivity extends Activity {
             if (salvar.isChecked()) sp.edit().putString("key", k).apply();
             else sp.edit().remove("key").apply();
             mostrarPainel();
+            pedirPermissoes();
         })));
 
         l.addView(linha(14,
-        btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
-        btn("DISCORD", false, v -> abrirLink(DISCORD_URL))));
-l.addView(linha(10,
-        btn("DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
+                btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
+                btn("DISCORD", false, v -> abrirLink(DISCORD_URL))));
+        l.addView(linha(10,
+                btn("DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
 
         tela(l);
     }
@@ -307,21 +334,29 @@ l.addView(linha(10,
         l.addView(c2, mw(8));
 
         l.addView(linha(22, btn("COMEÇAR JOGO", true, v -> {
-                PackageManager pm = getPackageManager();
-    Intent q = new Intent(Intent.ACTION_MAIN);
-    q.addCategory(Intent.CATEGORY_LAUNCHER);
-    for (ResolveInfo r : pm.queryIntentActivities(q, 0)) {
-        String nome = r.loadLabel(pm).toString();
-        if (nome.toLowerCase().replace(" ", "").contains("riorise")) {
-            sp.edit().putString("pkg", r.activityInfo.packageName)
-                    .putString("label", nome).apply();
-            if (jogoValor != null) jogoValor.setText(nome);
-            break;
-        
+            PackageManager pm = getPackageManager();
+            Intent q = new Intent(Intent.ACTION_MAIN);
+            q.addCategory(Intent.CATEGORY_LAUNCHER);
+            for (ResolveInfo r : pm.queryIntentActivities(q, 0)) {
+                String nome = r.loadLabel(pm).toString();
+                if (nome.toLowerCase().replace(" ", "").contains("riorise")) {
+                    sp.edit().putString("pkg", r.activityInfo.packageName)
+                            .putString("label", nome).apply();
+                    if (jogoValor != null) jogoValor.setText(nome);
+                    break;
+                }
+            }
+
+            startVigia();
+            Intent i = getPackageManager().getLaunchIntentForPackage(sp.getString("pkg", ""));
+            if (i != null) startActivity(i);
+        })));
+
         l.addView(linha(18,
                 btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
-                btn("DISCORD", false, v -> abrirLink(DISCORD_URL)),
-                 btn("DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
+                btn("DISCORD", false, v -> abrirLink(DISCORD_URL))));
+        l.addView(linha(10,
+                btn("DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
 
         l.addView(linha(10, btn("SAIR", false, v -> {
             sp.edit().remove("key").apply();
@@ -332,24 +367,6 @@ l.addView(linha(10,
         tela(l);
     }
 
-    void pick() {
-        PackageManager pm = getPackageManager();
-        Intent i = new Intent(Intent.ACTION_MAIN);
-        i.addCategory(Intent.CATEGORY_LAUNCHER);
-        List<ResolveInfo> apps = new ArrayList<>(pm.queryIntentActivities(i, 0));
-        Collections.sort(apps, (a, c) -> a.loadLabel(pm).toString()
-                .compareToIgnoreCase(c.loadLabel(pm).toString()));
-        String[] names = new String[apps.size()];
-        for (int n = 0; n < names.length; n++) names[n] = apps.get(n).loadLabel(pm).toString();
-        new AlertDialog.Builder(this)
-                .setTitle("Qual jogo manter aberto?")
-                .setItems(names, (d, which) -> {
-                    sp.edit().putString("pkg", apps.get(which).activityInfo.packageName)
-                            .putString("label", names[which]).apply();
-                    if (jogoValor != null) jogoValor.setText(nomeJogo());
-                }).show();
-    }
-
     void startVigia() {
         if (sp.getString("pkg", null) == null) {
             Toast.makeText(this, "Escolha o jogo primeiro", Toast.LENGTH_SHORT).show();
@@ -358,13 +375,4 @@ l.addView(linha(10,
         startForegroundService(new Intent(this, KeeperService.class));
         Toast.makeText(this, "Vigia iniciado", Toast.LENGTH_SHORT).show();
     }
-
-    void abrirMenu() {
-        if (!Settings.canDrawOverlays(this)) {
-            Toast.makeText(this, "Ative a permissão SOBREPOR primeiro", Toast.LENGTH_LONG).show();
-            return;
-        }
-        startForegroundService(new Intent(this, FloatingMenuService.class));
-        Toast.makeText(this, "Menu aberto. Vá para o jogo.", Toast.LENGTH_LONG).show();
-    }
-    }
+            }
