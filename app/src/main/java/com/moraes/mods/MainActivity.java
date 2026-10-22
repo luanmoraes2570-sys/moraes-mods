@@ -9,9 +9,7 @@ import android.content.res.ColorStateList;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
-import android.os.Build;
 import android.os.Bundle;
-import android.provider.Settings;
 import android.text.InputType;
 import android.view.Gravity;
 import android.view.View;
@@ -29,7 +27,7 @@ public class MainActivity extends Activity {
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
-    static final String VERSAO = "1.0";
+    static final String VERSAO = "1.1";
     // ==================================
 
     static final int ACCENT = 0xFFB46BFF;
@@ -42,7 +40,6 @@ public class MainActivity extends Activity {
     String chave = "";
     boolean mostrar = false;
     TextView jogoValor;
-    int tentSobrepor = 0, tentUso = 0;
 
     int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
@@ -159,44 +156,12 @@ public class MainActivity extends Activity {
         }
     }
 
-    boolean temAcessoUso() {
-        android.app.AppOpsManager ops =
-                (android.app.AppOpsManager) getSystemService(APP_OPS_SERVICE);
-        int modo = ops.checkOpNoThrow(android.app.AppOpsManager.OPSTR_GET_USAGE_STATS,
-                android.os.Process.myUid(), getPackageName());
-        return modo == android.app.AppOpsManager.MODE_ALLOWED;
-    }
-
-    void pedirPermissoes() {
-        if (!Settings.canDrawOverlays(this) && tentSobrepor < 3) {
-            tentSobrepor++;
-            Toast.makeText(this, "Ative: Permitir sobre outros apps", Toast.LENGTH_LONG).show();
-            startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                    Uri.parse("package:" + getPackageName())));
-            return;
-        }
-        if (!temAcessoUso() && tentUso < 3) {
-            tentUso++;
-            Toast.makeText(this, "Ative o acesso de uso para o Moraes Mods", Toast.LENGTH_LONG).show();
-            try {
-                Intent i = new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS);
-                i.setData(Uri.parse("package:" + getPackageName()));
-                startActivity(i);
-            } catch (Exception e) {
-                startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
-            }
-        }
-    }
-
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         sp = getSharedPreferences("k", MODE_PRIVATE);
         getWindow().setStatusBarColor(BG);
         getWindow().setNavigationBarColor(BG);
-        if (Build.VERSION.SDK_INT >= 33) {
-            requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1);
-        }
         String salva = sp.getString("key", null);
         if (salva != null && KeyCheck.diasRestantes(salva) >= 0) {
             chave = salva;
@@ -215,7 +180,6 @@ public class MainActivity extends Activity {
             mostrarLogin("Sua chave expirou");
             return;
         }
-        if (!chave.isEmpty() && KeyCheck.diasRestantes(chave) >= 0) pedirPermissoes();
         if (jogoValor != null) jogoValor.setText(nomeJogo());
     }
 
@@ -280,7 +244,6 @@ public class MainActivity extends Activity {
             if (salvar.isChecked()) sp.edit().putString("key", k).apply();
             else sp.edit().remove("key").apply();
             mostrarPainel();
-            pedirPermissoes();
         })));
 
         l.addView(linha(14,
@@ -346,10 +309,13 @@ public class MainActivity extends Activity {
                     break;
                 }
             }
-
-            startVigia();
-            Intent i = getPackageManager().getLaunchIntentForPackage(sp.getString("pkg", ""));
-            if (i != null) startActivity(i);
+            String pkg = sp.getString("pkg", null);
+            Intent i = pkg == null ? null : pm.getLaunchIntentForPackage(pkg);
+            if (i == null) {
+                Toast.makeText(this, "Rio Rise não encontrado", Toast.LENGTH_SHORT).show();
+                return;
+            }
+            startActivity(i);
         })));
 
         l.addView(linha(18,
@@ -366,13 +332,5 @@ public class MainActivity extends Activity {
 
         tela(l);
     }
-
-    void startVigia() {
-        if (sp.getString("pkg", null) == null) {
-            Toast.makeText(this, "Escolha o jogo primeiro", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        startForegroundService(new Intent(this, KeeperService.class));
-        Toast.makeText(this, "Vigia iniciado", Toast.LENGTH_SHORT).show();
-    }
             }
+            
