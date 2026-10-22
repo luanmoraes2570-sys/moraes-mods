@@ -27,7 +27,7 @@ public class MainActivity extends Activity {
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
-    static final String VERSAO = "1.1";
+    static final String VERSAO = "1.0";
     // ==================================
 
     static final int ACCENT = 0xFFB46BFF;
@@ -283,6 +283,7 @@ public class MainActivity extends Activity {
 
         l.addView(secao("INFORMAÇÕES DA CHAVE"));
         LinearLayout c1 = card();
+        c1.addView(item("Vendedor", "Owner Moraes"));
         c1.addView(item("Expiração", KeyCheck.dataExpiracao(chave)));
         c1.addView(item("Dias restantes", String.valueOf(KeyCheck.diasRestantes(chave))));
         c1.addView(item("Status", "Ativa"));
