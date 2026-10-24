@@ -16,10 +16,12 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -131,6 +133,58 @@ public class FloatingMenuService extends Service {
         return sw;
     }
 
+    LinearLayout opcaoComNivel(String nome, int nivelMaximo) {
+        LinearLayout grupo = new LinearLayout(this);
+        grupo.setOrientation(LinearLayout.VERTICAL);
+
+        Switch controle = opcao(nome);
+        grupo.addView(controle);
+
+        LinearLayout linhaNivel = new LinearLayout(this);
+        linhaNivel.setOrientation(LinearLayout.HORIZONTAL);
+        linhaNivel.setGravity(Gravity.CENTER_VERTICAL);
+        linhaNivel.setPadding(dp(8), 0, 0, dp(6));
+        linhaNivel.setVisibility(View.GONE);
+
+        TextView rotulo = texto("Nível:", 14, TXT, false);
+        linhaNivel.addView(rotulo);
+
+        Spinner seletor = new Spinner(this);
+        String[] niveis = new String[nivelMaximo];
+
+        for (int i = 0; i < nivelMaximo; i++) {
+            niveis[i] = String.valueOf(i + 1);
+        }
+
+        ArrayAdapter<String> adaptador = new ArrayAdapter<>(
+                this,
+                android.R.layout.simple_spinner_item,
+                niveis
+        );
+        adaptador.setDropDownViewResource(
+                android.R.layout.simple_spinner_dropdown_item
+        );
+        seletor.setAdapter(adaptador);
+
+        linhaNivel.addView(seletor);
+        grupo.addView(linhaNivel);
+
+        controle.setOnCheckedChangeListener((button, ativado) -> {
+            String estado = ativado ? "ativado" : "desativado";
+            Toast.makeText(
+                    this,
+                    nome + " " + estado,
+                    Toast.LENGTH_SHORT
+            ).show();
+
+            linhaNivel.setVisibility(
+                    ativado ? View.VISIBLE : View.GONE
+            );
+        });
+
+        return grupo;
+    }
+
     TextView secao(String nome) {
         TextView t = texto(nome, 12, ACCENT, true);
         t.setLetterSpacing(0.08f);
@@ -154,6 +208,7 @@ public class FloatingMenuService extends Service {
         );
         p.topMargin = dp(6);
         b.setLayoutParams(p);
+
         return b;
     }
 
@@ -184,7 +239,9 @@ public class FloatingMenuService extends Service {
         android.content.SharedPreferences sp =
                 getSharedPreferences("k", MODE_PRIVATE);
 
-        infoVendedor.setText("Vendedor: " + sp.getString("seller", "-"));
+        infoVendedor.setText(
+                "Vendedor: " + sp.getString("seller", "-")
+        );
 
         String dias = "-";
         try {
@@ -230,7 +287,7 @@ public class FloatingMenuService extends Service {
         conteudo.addView(secao("\u25C8 FARMS AUTOMÁTICOS"));
         conteudo.addView(opcao("Farm Mina"));
         conteudo.addView(opcao("Farm Fazenda"));
-        conteudo.addView(opcao("Farm iFood"));
+        conteudo.addView(opcaoComNivel("Farm iFood", 3));
 
         conteudo.addView(secao("\u2699 AJUSTES DE FARM"));
         conteudo.addView(opcao("Corrida automática"));
@@ -243,7 +300,7 @@ public class FloatingMenuService extends Service {
         conteudo.addView(secao("\u25C9 COMBATE / PLAYER"));
         conteudo.addView(opcao("Aimbot (mira automática)"));
         conteudo.addView(opcao("NoClip"));
-        conteudo.addView(opcao("Speed"));
+        conteudo.addView(opcaoComNivel("Speed", 5));
 
         conteudo.addView(secao("\u25C9 VISUAL / ESP"));
         conteudo.addView(opcao("Linha nos jogadores"));
@@ -401,5 +458,4 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-                   }
-        
+    }
