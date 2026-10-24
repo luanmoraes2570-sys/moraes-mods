@@ -16,12 +16,11 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.Spinner;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -64,12 +63,14 @@ public class FloatingMenuService extends Service {
                 "Menu flutuante",
                 NotificationManager.IMPORTANCE_LOW
         );
-        getSystemService(NotificationManager.class).createNotificationChannel(ch);
+        getSystemService(NotificationManager.class)
+                .createNotificationChannel(ch);
 
         Notification n = new Notification.Builder(this, "menu")
                 .setContentTitle("Moraes Mods: menu ativo")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build();
+
         startForeground(2, n);
 
         if (root == null) {
@@ -86,6 +87,7 @@ public class FloatingMenuService extends Service {
                 stopSelf();
             }
         }
+
         return START_STICKY;
     }
 
@@ -94,9 +96,11 @@ public class FloatingMenuService extends Service {
         x.setText(t);
         x.setTextColor(cor);
         x.setTextSize(size);
+
         if (bold) {
             x.setTypeface(Typeface.DEFAULT_BOLD);
         }
+
         return x;
     }
 
@@ -116,6 +120,7 @@ public class FloatingMenuService extends Service {
                 estados,
                 new int[]{ACCENT, 0xFF888888}
         ));
+
         sw.setTrackTintList(new ColorStateList(
                 estados,
                 new int[]{0x66B46BFF, 0x44888888}
@@ -123,6 +128,7 @@ public class FloatingMenuService extends Service {
 
         sw.setOnCheckedChangeListener((button, ativado) -> {
             String estado = ativado ? "ativado" : "desativado";
+
             Toast.makeText(
                     this,
                     nome + " " + estado,
@@ -143,34 +149,64 @@ public class FloatingMenuService extends Service {
         LinearLayout linhaNivel = new LinearLayout(this);
         linhaNivel.setOrientation(LinearLayout.HORIZONTAL);
         linhaNivel.setGravity(Gravity.CENTER_VERTICAL);
-        linhaNivel.setPadding(dp(8), 0, 0, dp(6));
+        linhaNivel.setPadding(dp(8), 0, dp(8), dp(6));
         linhaNivel.setVisibility(View.GONE);
 
         TextView rotulo = texto("Nível:", 14, TXT, false);
         linhaNivel.addView(rotulo);
 
-        Spinner seletor = new Spinner(this);
-        String[] niveis = new String[nivelMaximo];
+        TextView valor = texto("1", 14, TXT, true);
 
-        for (int i = 0; i < nivelMaximo; i++) {
-            niveis[i] = String.valueOf(i + 1);
-        }
+        LinearLayout.LayoutParams valorParams =
+                new LinearLayout.LayoutParams(
+                        dp(24),
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+        valorParams.leftMargin = dp(8);
+        linhaNivel.addView(valor, valorParams);
 
-        ArrayAdapter<String> adaptador = new ArrayAdapter<>(
-                this,
-                android.R.layout.simple_spinner_item,
-                niveis
+        SeekBar barra = new SeekBar(this);
+        barra.setMax(nivelMaximo - 1);
+        barra.setProgress(0);
+        barra.setContentDescription(nome + " nível");
+        barra.setProgressTintList(ColorStateList.valueOf(ACCENT));
+        barra.setThumbTintList(ColorStateList.valueOf(ACCENT));
+
+        LinearLayout.LayoutParams barraParams =
+                new LinearLayout.LayoutParams(
+                        0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT,
+                        1f
+                );
+        barraParams.leftMargin = dp(8);
+        linhaNivel.addView(barra, barraParams);
+
+        barra.setOnSeekBarChangeListener(
+                new SeekBar.OnSeekBarChangeListener() {
+                    @Override
+                    public void onProgressChanged(
+                            SeekBar seekBar,
+                            int progress,
+                            boolean fromUser
+                    ) {
+                        valor.setText(String.valueOf(progress + 1));
+                    }
+
+                    @Override
+                    public void onStartTrackingTouch(SeekBar seekBar) {
+                    }
+
+                    @Override
+                    public void onStopTrackingTouch(SeekBar seekBar) {
+                    }
+                }
         );
-        adaptador.setDropDownViewResource(
-                android.R.layout.simple_spinner_dropdown_item
-        );
-        seletor.setAdapter(adaptador);
 
-        linhaNivel.addView(seletor);
         grupo.addView(linhaNivel);
 
         controle.setOnCheckedChangeListener((button, ativado) -> {
             String estado = ativado ? "ativado" : "desativado";
+
             Toast.makeText(
                     this,
                     nome + " " + estado,
@@ -202,10 +238,12 @@ public class FloatingMenuService extends Service {
         b.setMinHeight(dp(44));
         b.setBackground(box(CARD, ACCENT, dp(10)));
 
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        );
+        LinearLayout.LayoutParams p =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+
         p.topMargin = dp(6);
         b.setLayoutParams(p);
 
@@ -244,6 +282,7 @@ public class FloatingMenuService extends Service {
         );
 
         String dias = "-";
+
         try {
             long d = ChronoUnit.DAYS.between(
                     LocalDate.now(),
@@ -276,11 +315,14 @@ public class FloatingMenuService extends Service {
         panel.addView(conteudo);
         panel.setVisibility(View.GONE);
 
-        conteudo.addView(texto("MORAES MODS", 16, ACCENT, true));
+        conteudo.addView(
+                texto("MORAES MODS", 16, ACCENT, true)
+        );
 
         infoVendedor = texto("", 13, SUB, false);
         infoDias = texto("", 13, SUB, false);
         infoVendedor.setPadding(0, dp(8), 0, 0);
+
         conteudo.addView(infoVendedor);
         conteudo.addView(infoDias);
 
@@ -319,14 +361,17 @@ public class FloatingMenuService extends Service {
         tela.setText("Manter tela ligada");
         tela.setTextColor(TXT);
         tela.setPadding(0, dp(10), 0, dp(4));
+
         tela.setOnCheckedChangeListener((btn, ligado) -> {
             if (ligado) {
                 lp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             } else {
                 lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             }
+
             wm.updateViewLayout(root, lp);
         });
+
         conteudo.addView(tela);
 
         Button fechar = botao("Fechar menu");
@@ -348,6 +393,7 @@ public class FloatingMenuService extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT
         );
+
         lp.gravity = Gravity.TOP | Gravity.START;
         lp.x = dp(8);
         lp.y = dp(200);
@@ -372,7 +418,8 @@ public class FloatingMenuService extends Service {
                         int dx = (int) (e.getRawX() - toqueX);
                         int dy = (int) (e.getRawY() - toqueY);
 
-                        if (Math.abs(dx) > dp(6) || Math.abs(dy) > dp(6)) {
+                        if (Math.abs(dx) > dp(6)
+                                || Math.abs(dy) > dp(6)) {
                             moveu = true;
                         }
 
@@ -418,12 +465,14 @@ public class FloatingMenuService extends Service {
                                         )
                                 );
 
-                                int maxX = largura - dp(LARGURA) - dp(8);
+                                int maxX =
+                                        largura - dp(LARGURA) - dp(8);
                                 if (lp.x > maxX) {
                                     lp.x = Math.max(maxX, 0);
                                 }
 
-                                int maxY = altura - dp(56) - h - dp(24);
+                                int maxY =
+                                        altura - dp(56) - h - dp(24);
                                 if (lp.y > maxY) {
                                     lp.y = Math.max(maxY, 0);
                                 }
@@ -451,6 +500,7 @@ public class FloatingMenuService extends Service {
             }
             root = null;
         }
+
         super.onDestroy();
     }
 
@@ -458,4 +508,5 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-    }
+                }
+                    
