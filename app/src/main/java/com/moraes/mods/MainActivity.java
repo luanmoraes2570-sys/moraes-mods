@@ -252,6 +252,7 @@ public class MainActivity extends Activity {
     }
 
     void sair() {
+        stopService(new Intent(this, FloatingMenuService.class));
         sp.edit().remove("key").remove("seller").remove("exp").apply();
         chave = "";
         mostrarLogin(null);
@@ -299,6 +300,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         if (!chave.isEmpty() && !expira.isEmpty() && diasLocal(expira) < 0) {
+            stopService(new Intent(this, FloatingMenuService.class));
             sp.edit().remove("key").remove("seller").remove("exp").apply();
             chave = "";
             mostrarLogin("Sua chave expirou");
@@ -465,6 +467,14 @@ public class MainActivity extends Activity {
                 Toast.makeText(this, "Rio Rise não encontrado", Toast.LENGTH_SHORT).show();
                 return;
             }
+            if (!Settings.canDrawOverlays(this)) {
+                Toast.makeText(this, "Ative \"Permitir sobre outros apps\" e toque em COMEÇAR JOGO de novo",
+                        Toast.LENGTH_LONG).show();
+                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
+                        Uri.parse("package:" + getPackageName())));
+                return;
+            }
+            startForegroundService(new Intent(this, FloatingMenuService.class));
             startActivity(i);
         })));
 
@@ -478,4 +488,5 @@ public class MainActivity extends Activity {
 
         tela(l);
     }
-                    }
+    }
+            
