@@ -92,7 +92,9 @@ public class FloatingMenuService extends Service {
         x.setText(t);
         x.setTextColor(cor);
         x.setTextSize(size);
-        if (bold) x.setTypeface(Typeface.DEFAULT_BOLD);
+        if (bold) {
+            x.setTypeface(Typeface.DEFAULT_BOLD);
+        }
         return x;
     }
 
@@ -107,6 +109,7 @@ public class FloatingMenuService extends Service {
                 {android.R.attr.state_checked},
                 {}
         };
+
         sw.setThumbTintList(new ColorStateList(
                 estados,
                 new int[]{ACCENT, 0xFF888888}
@@ -115,6 +118,16 @@ public class FloatingMenuService extends Service {
                 estados,
                 new int[]{0x66B46BFF, 0x44888888}
         ));
+
+        sw.setOnCheckedChangeListener((button, ativado) -> {
+            String estado = ativado ? "ativado" : "desativado";
+            Toast.makeText(
+                    this,
+                    nome + " " + estado,
+                    Toast.LENGTH_SHORT
+            ).show();
+        });
+
         return sw;
     }
 
@@ -146,21 +159,31 @@ public class FloatingMenuService extends Service {
 
     void abrirLink(String url) {
         if (url == null || url.isEmpty()) {
-            Toast.makeText(this, "Link ainda não configurado", Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "Link ainda não configurado",
+                    Toast.LENGTH_SHORT
+            ).show();
             return;
         }
+
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (Exception e) {
-            Toast.makeText(this, "Não foi possível abrir o link", Toast.LENGTH_SHORT).show();
+            Toast.makeText(
+                    this,
+                    "Não foi possível abrir o link",
+                    Toast.LENGTH_SHORT
+            ).show();
         }
     }
 
     void atualizarInfo() {
         android.content.SharedPreferences sp =
                 getSharedPreferences("k", MODE_PRIVATE);
+
         infoVendedor.setText("Vendedor: " + sp.getString("seller", "-"));
 
         String dias = "-";
@@ -182,7 +205,10 @@ public class FloatingMenuService extends Service {
 
         ImageView bolinha = new ImageView(this);
         bolinha.setImageResource(R.drawable.logo);
-        root.addView(bolinha, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        root.addView(
+                bolinha,
+                new LinearLayout.LayoutParams(dp(56), dp(56))
+        );
 
         conteudo = new LinearLayout(this);
         conteudo.setOrientation(LinearLayout.VERTICAL);
@@ -225,6 +251,13 @@ public class FloatingMenuService extends Service {
         conteudo.addView(opcao("Esqueleto dos players"));
         conteudo.addView(opcao("Campo de visão do Aimbot"));
 
+        conteudo.addView(secao("\u25B0 VEÍCULOS E TELEPORTE"));
+        conteudo.addView(opcao("Destravar veículos"));
+        conteudo.addView(opcao("Ligar veículos desligados"));
+        conteudo.addView(opcao("Spawnar veículos"));
+        conteudo.addView(opcao("Teleporte para locais / checkpoints"));
+        conteudo.addView(opcao("Modo de teste de veículos"));
+
         Switch tela = new Switch(this);
         tela.setText("Manter tela ligada");
         tela.setTextColor(TXT);
@@ -243,10 +276,13 @@ public class FloatingMenuService extends Service {
         fechar.setOnClickListener(v -> stopSelf());
         conteudo.addView(fechar);
 
-        root.addView(panel, new LinearLayout.LayoutParams(
-                dp(LARGURA),
-                LinearLayout.LayoutParams.WRAP_CONTENT
-        ));
+        root.addView(
+                panel,
+                new LinearLayout.LayoutParams(
+                        dp(LARGURA),
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+        );
 
         lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -317,8 +353,12 @@ public class FloatingMenuService extends Service {
                                         conteudo.getMeasuredHeight(),
                                         (int) (altura * 0.7)
                                 );
+
                                 panel.setLayoutParams(
-                                        new LinearLayout.LayoutParams(dp(LARGURA), h)
+                                        new LinearLayout.LayoutParams(
+                                                dp(LARGURA),
+                                                h
+                                        )
                                 );
 
                                 int maxX = largura - dp(LARGURA) - dp(8);
@@ -337,6 +377,7 @@ public class FloatingMenuService extends Service {
                         }
                         return true;
                 }
+
                 return false;
             }
         });
@@ -360,5 +401,5 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-    }
-                                        
+                   }
+        
