@@ -72,6 +72,7 @@ public class FloatingMenuService extends Service {
                 .setContentTitle("Moraes Mods: menu ativo")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build();
+
         startForeground(2, n);
 
         if (root == null) {
@@ -376,6 +377,24 @@ public class FloatingMenuService extends Service {
 
         conteudo.addView(tela);
 
+        Button abrirRioRise = botao("Abrir Rio Rise");
+        abrirRioRise.setOnClickListener(v -> {
+            Intent intent = getPackageManager()
+                    .getLaunchIntentForPackage("com.riorise.game");
+
+            if (intent != null) {
+                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(intent);
+            } else {
+                Toast.makeText(
+                        this,
+                        "Rio Rise não encontrado. Verifique se está instalado.",
+                        Toast.LENGTH_LONG
+                ).show();
+            }
+        });
+        conteudo.addView(abrirRioRise);
+
         Button fechar = botao("Fechar menu");
         fechar.setOnClickListener(v -> stopSelf());
         conteudo.addView(fechar);
@@ -510,4 +529,5 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-                            }
+                }
+            
