@@ -16,11 +16,13 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
+import android.widget.ArrayAdapter;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.SeekBar;
+import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -70,7 +72,6 @@ public class FloatingMenuService extends Service {
                 .setContentTitle("Moraes Mods: menu ativo")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build();
-
         startForeground(2, n);
 
         if (root == null) {
@@ -354,7 +355,8 @@ public class FloatingMenuService extends Service {
         conteudo.addView(opcao("Destravar veículos"));
         conteudo.addView(opcao("Ligar veículos desligados"));
         conteudo.addView(opcao("Spawnar veículos"));
-        conteudo.addView(opcao("Teleporte para locais / checkpoints"));
+        conteudo.addView(opcao("Teleport Map"));
+        conteudo.addView(opcao("Teleporte CHP"));
         conteudo.addView(opcao("Modo de teste de veículos"));
 
         Switch tela = new Switch(this);
@@ -508,5 +510,4 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-                }
-                    
+                            }
