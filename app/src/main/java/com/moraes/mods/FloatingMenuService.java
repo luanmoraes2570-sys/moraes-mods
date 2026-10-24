@@ -6,6 +6,7 @@ import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -18,6 +19,7 @@ import android.view.WindowManager;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.ScrollView;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -35,7 +37,8 @@ public class FloatingMenuService extends Service {
 
     WindowManager wm;
     LinearLayout root;
-    LinearLayout panel;
+    ScrollView panel;
+    LinearLayout conteudo;
     WindowManager.LayoutParams lp;
     TextView infoVendedor;
     TextView infoDias;
@@ -84,6 +87,25 @@ public class FloatingMenuService extends Service {
         x.setTextSize(size);
         if (bold) x.setTypeface(Typeface.DEFAULT_BOLD);
         return x;
+    }
+
+    Switch opcao(String nome) {
+        Switch sw = new Switch(this);
+        sw.setText(nome);
+        sw.setTextColor(TXT);
+        sw.setTextSize(14);
+        sw.setPadding(0, dp(6), 0, dp(6));
+        int[][] estados = {{android.R.attr.state_checked}, {}};
+        sw.setThumbTintList(new ColorStateList(estados, new int[]{ACCENT, 0xFF888888}));
+        sw.setTrackTintList(new ColorStateList(estados, new int[]{0x66B46BFF, 0x44888888}));
+        return sw;
+    }
+
+    TextView secao(String nome) {
+        TextView t = texto(nome, 12, ACCENT, true);
+        t.setLetterSpacing(0.08f);
+        t.setPadding(0, dp(14), 0, dp(2));
+        return t;
     }
 
     Button botao(String t) {
@@ -137,17 +159,34 @@ public class FloatingMenuService extends Service {
         bolinha.setImageResource(R.drawable.logo);
         root.addView(bolinha, new LinearLayout.LayoutParams(dp(56), dp(56)));
 
-        panel = new LinearLayout(this);
-        panel.setOrientation(LinearLayout.VERTICAL);
-        panel.setPadding(dp(14), dp(14), dp(14), dp(14));
+        conteudo = new LinearLayout(this);
+        conteudo.setOrientation(LinearLayout.VERTICAL);
+        conteudo.setPadding(dp(14), dp(14), dp(14), dp(14));
+
+        panel = new ScrollView(this);
         panel.setBackground(box(FUNDO, ACCENT, dp(16)));
+        panel.addView(conteudo);
         panel.setVisibility(View.GONE);
 
-        panel.addView(texto("MORAES MODS", 16, ACCENT, true));
+        conteudo.addView(texto("MORAES MODS", 16, ACCENT, true));
         infoVendedor = texto("", 13, SUB, false);
         infoDias = texto("", 13, SUB, false);
-        panel.addView(infoVendedor);
-        panel.addView(infoDias);
+        infoVendedor.setPadding(0, dp(8), 0, 0);
+        conteudo.addView(infoVendedor);
+        conteudo.addView(infoDias);
+
+        conteudo.addView(secao("\u25C8 FARMS AUTOMÁTICOS"));
+        conteudo.addView(opcao("Farm Mina"));
+        conteudo.addView(opcao("Farm Fazenda"));
+        conteudo.addView(opcao("Farm iFood"));
+
+        conteudo.addView(secao("\u2699 AJUSTES DE FARM"));
+        conteudo.addView(opcao("Corrida automática"));
+        conteudo.addView(opcao("Remover colisão"));
+
+        TextView aviso = texto("Demonstração visual: estas opções não alteram o jogo.", 11, SUB, false);
+        aviso.setPadding(0, dp(8), 0, dp(4));
+        conteudo.addView(aviso);
 
         Switch tela = new Switch(this);
         tela.setText("Manter tela ligada");
@@ -158,19 +197,19 @@ public class FloatingMenuService extends Service {
             else lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             wm.updateViewLayout(root, lp);
         });
-        panel.addView(tela);
+        conteudo.addView(tela);
 
         Button discord = botao("Discord");
         discord.setOnClickListener(v -> abrirLink(MainActivity.DISCORD_URL));
-        panel.addView(discord);
+        conteudo.addView(discord);
 
         Button discord2 = botao("Discord 2");
         discord2.setOnClickListener(v -> abrirLink(MainActivity.DISCORD_URL2));
-        panel.addView(discord2);
+        conteudo.addView(discord2);
 
         Button youtube = botao("YouTube");
         youtube.setOnClickListener(v -> abrirLink(MainActivity.YOUTUBE_URL));
-        panel.addView(youtube);
+        conteudo.addView(youtube);
 
         Button abrir = botao("Abrir Moraes Mods");
         abrir.setOnClickListener(v -> {
@@ -178,11 +217,11 @@ public class FloatingMenuService extends Service {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         });
-        panel.addView(abrir);
+        conteudo.addView(abrir);
 
         Button fechar = botao("Fechar menu");
         fechar.setOnClickListener(v -> stopSelf());
-        panel.addView(fechar);
+        conteudo.addView(fechar);
 
         root.addView(panel, new LinearLayout.LayoutParams(dp(LARGURA),
                 LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -229,8 +268,16 @@ public class FloatingMenuService extends Service {
                             } else {
                                 atualizarInfo();
                                 int largura = getResources().getDisplayMetrics().widthPixels;
+                                int altura = getResources().getDisplayMetrics().heightPixels;
+                                conteudo.measure(
+                                        View.MeasureSpec.makeMeasureSpec(dp(LARGURA), View.MeasureSpec.EXACTLY),
+                                        View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+                                int h = Math.min(conteudo.getMeasuredHeight(), (int) (altura * 0.7));
+                                panel.setLayoutParams(new LinearLayout.LayoutParams(dp(LARGURA), h));
                                 int maxX = largura - dp(LARGURA) - dp(8);
                                 if (lp.x > maxX) lp.x = Math.max(maxX, 0);
+                                int maxY = altura - dp(56) - h - dp(24);
+                                if (lp.y > maxY) lp.y = Math.max(maxY, 0);
                                 panel.setVisibility(View.VISIBLE);
                                 wm.updateViewLayout(root, lp);
                             }
@@ -260,4 +307,4 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-}
+            }
