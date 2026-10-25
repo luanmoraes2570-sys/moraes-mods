@@ -1,11 +1,14 @@
 package com.moraes.mods;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
 import android.app.Service;
 import android.content.Context;
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
@@ -16,13 +19,11 @@ import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
 import android.view.WindowManager;
-import android.widget.ArrayAdapter;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.SeekBar;
-import android.widget.Spinner;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -32,11 +33,12 @@ import java.time.temporal.ChronoUnit;
 
 public class FloatingMenuService extends Service {
     static final int ACCENT = 0xFFB46BFF;
-    static final int FUNDO = 0xF2000000;
+    static final int ACCENT2 = 0xFFE06BFF;
+    static final int FUNDO = 0xF2060310;
     static final int CARD = 0xFF140E22;
     static final int TXT = 0xFFFFFFFF;
-    static final int SUB = 0xFFB0B0B0;
-    static final int LARGURA = 250;
+    static final int SUB = 0xFFA9A1B8;
+    static final int LARGURA = 270;
 
     WindowManager wm;
     LinearLayout root;
@@ -45,6 +47,7 @@ public class FloatingMenuService extends Service {
     WindowManager.LayoutParams lp;
     TextView infoVendedor;
     TextView infoDias;
+    ObjectAnimator pulso;
 
     int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
@@ -53,8 +56,8 @@ public class FloatingMenuService extends Service {
     GradientDrawable box(int fill, int stroke, int radius) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
-        g.setStroke(dp(2), stroke);
         g.setCornerRadius(radius);
+        if (stroke != 0) g.setStroke(Math.max(2, dp(1)), stroke);
         return g;
     }
 
@@ -72,7 +75,6 @@ public class FloatingMenuService extends Service {
                 .setContentTitle("Moraes Mods: menu ativo")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
                 .build();
-
         startForeground(2, n);
 
         if (root == null) {
@@ -98,11 +100,7 @@ public class FloatingMenuService extends Service {
         x.setText(t);
         x.setTextColor(cor);
         x.setTextSize(size);
-
-        if (bold) {
-            x.setTypeface(Typeface.DEFAULT_BOLD);
-        }
-
+        if (bold) x.setTypeface(Typeface.DEFAULT_BOLD);
         return x;
     }
 
@@ -111,7 +109,7 @@ public class FloatingMenuService extends Service {
         sw.setText(nome);
         sw.setTextColor(TXT);
         sw.setTextSize(14);
-        sw.setPadding(0, dp(6), 0, dp(6));
+        sw.setPadding(dp(6), dp(8), dp(4), dp(8));
 
         int[][] estados = {
                 {android.R.attr.state_checked},
@@ -122,134 +120,84 @@ public class FloatingMenuService extends Service {
                 estados,
                 new int[]{ACCENT, 0xFF888888}
         ));
-
         sw.setTrackTintList(new ColorStateList(
                 estados,
                 new int[]{0x66B46BFF, 0x44888888}
         ));
-
-        sw.setOnCheckedChangeListener((button, ativado) -> {
-            String estado = ativado ? "ativado" : "desativado";
-
-            Toast.makeText(
-                    this,
-                    nome + " " + estado,
-                    Toast.LENGTH_SHORT
-            ).show();
-        });
-
         return sw;
-    }
-
-    LinearLayout opcaoComNivel(String nome, int nivelMaximo) {
-        LinearLayout grupo = new LinearLayout(this);
-        grupo.setOrientation(LinearLayout.VERTICAL);
-
-        Switch controle = opcao(nome);
-        grupo.addView(controle);
-
-        LinearLayout linhaNivel = new LinearLayout(this);
-        linhaNivel.setOrientation(LinearLayout.HORIZONTAL);
-        linhaNivel.setGravity(Gravity.CENTER_VERTICAL);
-        linhaNivel.setPadding(dp(8), 0, dp(8), dp(6));
-        linhaNivel.setVisibility(View.GONE);
-
-        TextView rotulo = texto("Nível:", 14, TXT, false);
-        linhaNivel.addView(rotulo);
-
-        TextView valor = texto("1", 14, TXT, true);
-
-        LinearLayout.LayoutParams valorParams =
-                new LinearLayout.LayoutParams(
-                        dp(24),
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
-        valorParams.leftMargin = dp(8);
-        linhaNivel.addView(valor, valorParams);
-
-        SeekBar barra = new SeekBar(this);
-        barra.setMax(nivelMaximo - 1);
-        barra.setProgress(0);
-        barra.setContentDescription(nome + " nível");
-        barra.setProgressTintList(ColorStateList.valueOf(ACCENT));
-        barra.setThumbTintList(ColorStateList.valueOf(ACCENT));
-
-        LinearLayout.LayoutParams barraParams =
-                new LinearLayout.LayoutParams(
-                        0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT,
-                        1f
-                );
-        barraParams.leftMargin = dp(8);
-        linhaNivel.addView(barra, barraParams);
-
-        barra.setOnSeekBarChangeListener(
-                new SeekBar.OnSeekBarChangeListener() {
-                    @Override
-                    public void onProgressChanged(
-                            SeekBar seekBar,
-                            int progress,
-                            boolean fromUser
-                    ) {
-                        valor.setText(String.valueOf(progress + 1));
-                    }
-
-                    @Override
-                    public void onStartTrackingTouch(SeekBar seekBar) {
-                    }
-
-                    @Override
-                    public void onStopTrackingTouch(SeekBar seekBar) {
-                    }
-                }
-        );
-
-        grupo.addView(linhaNivel);
-
-        controle.setOnCheckedChangeListener((button, ativado) -> {
-            String estado = ativado ? "ativado" : "desativado";
-
-            Toast.makeText(
-                    this,
-                    nome + " " + estado,
-                    Toast.LENGTH_SHORT
-            ).show();
-
-            linhaNivel.setVisibility(
-                    ativado ? View.VISIBLE : View.GONE
-            );
-        });
-
-        return grupo;
-    }
-
-    TextView secao(String nome) {
-        TextView t = texto(nome, 12, ACCENT, true);
-        t.setLetterSpacing(0.08f);
-        t.setPadding(0, dp(14), 0, dp(2));
-        return t;
     }
 
     Button botao(String t) {
         Button b = new Button(this);
         b.setText(t);
         b.setAllCaps(true);
-        b.setTextSize(12);
+        b.setTextSize(11);
         b.setTextColor(TXT);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setMinHeight(dp(44));
-        b.setBackground(box(CARD, ACCENT, dp(10)));
+        b.setMinHeight(dp(42));
+        b.setMinimumHeight(dp(42));
+        b.setStateListAnimator(null);
+        b.setPadding(dp(4), 0, dp(4), 0);
+        b.setBackground(box(CARD, 0x99B46BFF, dp(12)));
+        return b;
+    }
 
-        LinearLayout.LayoutParams p =
+    LinearLayout linhaBotoes(int topDp, Button... bs) {
+        LinearLayout r = new LinearLayout(this);
+        r.setOrientation(LinearLayout.HORIZONTAL);
+
+        for (int i = 0; i < bs.length; i++) {
+            LinearLayout.LayoutParams p =
+                    new LinearLayout.LayoutParams(
+                            0,
+                            LinearLayout.LayoutParams.WRAP_CONTENT,
+                            1f
+                    );
+            if (i > 0) p.leftMargin = dp(6);
+            r.addView(bs[i], p);
+        }
+
+        LinearLayout.LayoutParams pr =
                 new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.MATCH_PARENT,
                         LinearLayout.LayoutParams.WRAP_CONTENT
                 );
+        pr.topMargin = dp(topDp);
+        r.setLayoutParams(pr);
+        return r;
+    }
 
-        p.topMargin = dp(6);
-        b.setLayoutParams(p);
+    // Título que abre e fecha um grupo de opções (só visual)
+    void grupo(final String titulo, String... opcoes) {
+        final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT, true);
+        cab.setLetterSpacing(0.06f);
+        cab.setPadding(dp(12), dp(11), dp(12), dp(11));
+        cab.setBackground(box(CARD, 0x44B46BFF, dp(12)));
 
-        return b;
+        LinearLayout.LayoutParams pc =
+                new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT
+                );
+        pc.topMargin = dp(8);
+
+        final LinearLayout corpo = new LinearLayout(this);
+        corpo.setOrientation(LinearLayout.VERTICAL);
+        corpo.setVisibility(View.GONE);
+
+        for (String o : opcoes) {
+            corpo.addView(opcao(o));
+        }
+
+        cab.setOnClickListener(v -> {
+            boolean abrir = corpo.getVisibility() != View.VISIBLE;
+            corpo.setVisibility(abrir ? View.VISIBLE : View.GONE);
+            cab.setText((abrir ? "\u25BE  " : "\u25B8  ") + titulo);
+            reajustar();
+        });
+
+        conteudo.addView(cab, pc);
+        conteudo.addView(corpo);
     }
 
     void abrirLink(String url) {
@@ -276,15 +224,10 @@ public class FloatingMenuService extends Service {
     }
 
     void atualizarInfo() {
-        android.content.SharedPreferences sp =
-                getSharedPreferences("k", MODE_PRIVATE);
-
-        infoVendedor.setText(
-                "Vendedor: " + sp.getString("seller", "-")
-        );
+        SharedPreferences sp = getSharedPreferences("k", MODE_PRIVATE);
+        infoVendedor.setText("Vendedor: " + sp.getString("seller", "-"));
 
         String dias = "-";
-
         try {
             long d = ChronoUnit.DAYS.between(
                     LocalDate.now(),
@@ -297,107 +240,162 @@ public class FloatingMenuService extends Service {
         infoDias.setText("Dias restantes: " + dias);
     }
 
+    // Mede o painel, limita a 70% da tela e mantém tudo dentro da tela
+    void reajustar() {
+        int largura = getResources().getDisplayMetrics().widthPixels;
+        int altura = getResources().getDisplayMetrics().heightPixels;
+
+        conteudo.measure(
+                View.MeasureSpec.makeMeasureSpec(
+                        dp(LARGURA),
+                        View.MeasureSpec.EXACTLY
+                ),
+                View.MeasureSpec.makeMeasureSpec(
+                        0,
+                        View.MeasureSpec.UNSPECIFIED
+                )
+        );
+
+        int h = Math.min(
+                conteudo.getMeasuredHeight(),
+                (int) (altura * 0.7f)
+        );
+
+        panel.setLayoutParams(
+                new LinearLayout.LayoutParams(dp(LARGURA), h)
+        );
+
+        int maxX = largura - dp(LARGURA) - dp(8);
+        if (lp.x > maxX) lp.x = Math.max(maxX, 0);
+
+        int maxY = altura - dp(56) - h - dp(24);
+        if (lp.y > maxY) lp.y = Math.max(maxY, 0);
+
+        wm.updateViewLayout(root, lp);
+    }
+
     void build() {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
 
-        ImageView bolinha = new ImageView(this);
+        final ImageView bolinha = new ImageView(this);
         bolinha.setImageResource(R.drawable.logo);
         root.addView(
                 bolinha,
                 new LinearLayout.LayoutParams(dp(56), dp(56))
         );
 
+        pulso = ObjectAnimator.ofFloat(
+                bolinha,
+                "alpha",
+                1f,
+                0.8f,
+                1f
+        );
+        pulso.setDuration(2600);
+        pulso.setRepeatCount(ValueAnimator.INFINITE);
+        pulso.setInterpolator(new AccelerateDecelerateInterpolator());
+        pulso.start();
+
         conteudo = new LinearLayout(this);
         conteudo.setOrientation(LinearLayout.VERTICAL);
         conteudo.setPadding(dp(14), dp(14), dp(14), dp(14));
 
         panel = new ScrollView(this);
-        panel.setBackground(box(FUNDO, ACCENT, dp(16)));
+        panel.setBackground(box(FUNDO, ACCENT, dp(20)));
         panel.addView(conteudo);
         panel.setVisibility(View.GONE);
 
-        conteudo.addView(
-                texto("MORAES MODS", 16, ACCENT, true)
-        );
+        TextView titulo = texto("MORAES MODS", 17, ACCENT, true);
+        titulo.setLetterSpacing(0.15f);
+        conteudo.addView(titulo);
 
         infoVendedor = texto("", 13, SUB, false);
         infoDias = texto("", 13, SUB, false);
-        infoVendedor.setPadding(0, dp(8), 0, 0);
-
+        infoVendedor.setPadding(0, dp(10), 0, 0);
         conteudo.addView(infoVendedor);
         conteudo.addView(infoDias);
 
-        conteudo.addView(secao("\u25C8 FARMS AUTOMÁTICOS"));
-        conteudo.addView(opcao("Farm Mina"));
-        conteudo.addView(opcao("Farm Fazenda"));
-        conteudo.addView(opcaoComNivel("Farm iFood", 3));
+        grupo(
+                "\u25C8 FARMS AUTOMÁTICOS",
+                "Farm Mina",
+                "Farm Fazenda",
+                "Farm iFood"
+        );
+        grupo(
+                "\u2699 AJUSTES DE FARM",
+                "Corrida automática",
+                "Remover colisão"
+        );
+        grupo(
+                "\u25A3 FARMS SEMI-AUTOMATICO",
+                "Farm caminhão",
+                "Farm lixeiro"
+        );
+        grupo(
+                "\u25C9 COMBATE / PLAYER",
+                "Aimbot (mira automática)",
+                "NoClip",
+                "Speed"
+        );
+        grupo(
+                "\u25C9 VISUAL / ESP",
+                "Linha nos jogadores",
+                "Caixa nos jogadores",
+                "Esqueleto dos players",
+                "Campo de visão do Aimbot"
+        );
 
-        conteudo.addView(secao("\u2699 AJUSTES DE FARM"));
-        conteudo.addView(opcao("Corrida automática"));
-        conteudo.addView(opcao("Remover colisão"));
+        TextView aviso = texto(
+                "Demonstração visual: estas opções não alteram o jogo.",
+                11,
+                SUB,
+                false
+        );
+        aviso.setPadding(dp(4), dp(10), 0, dp(2));
+        conteudo.addView(aviso);
 
-        conteudo.addView(secao("\u25A3 FARMS SEMI-AUTOMATICO"));
-        conteudo.addView(opcao("Farm caminhão"));
-        conteudo.addView(opcao("Farm lixeiro"));
-
-        conteudo.addView(secao("\u25C9 COMBATE / PLAYER"));
-        conteudo.addView(opcao("Aimbot (mira automática)"));
-        conteudo.addView(opcao("NoClip"));
-        conteudo.addView(opcaoComNivel("Speed", 5));
-
-        conteudo.addView(secao("\u25C9 VISUAL / ESP"));
-        conteudo.addView(opcao("Linha nos jogadores"));
-        conteudo.addView(opcao("Caixa nos jogadores"));
-        conteudo.addView(opcao("Esqueleto dos players"));
-        conteudo.addView(opcao("Campo de visão do Aimbot"));
-
-        conteudo.addView(secao("\u25B0 VEÍCULOS E TELEPORTE"));
-        conteudo.addView(opcao("Destravar veículos"));
-        conteudo.addView(opcao("Ligar veículos desligados"));
-        conteudo.addView(opcao("Spawnar veículos"));
-        conteudo.addView(opcao("Teleport Map"));
-        conteudo.addView(opcao("Teleporte CHP"));
-        conteudo.addView(opcao("Modo de teste de veículos"));
-
-        Switch tela = new Switch(this);
-        tela.setText("Manter tela ligada");
-        tela.setTextColor(TXT);
-        tela.setPadding(0, dp(10), 0, dp(4));
-
+        Switch tela = opcao("Manter tela ligada");
         tela.setOnCheckedChangeListener((btn, ligado) -> {
             if (ligado) {
                 lp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             } else {
                 lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             }
-
             wm.updateViewLayout(root, lp);
         });
-
         conteudo.addView(tela);
 
-        Button abrirRioRise = botao("Abrir Rio Rise");
-        abrirRioRise.setOnClickListener(v -> {
-            Intent intent = getPackageManager()
-                    .getLaunchIntentForPackage("com.riorise.game");
+        Button discord = botao("\uD83D\uDCAC Discord");
+        discord.setOnClickListener(
+                v -> abrirLink(MainActivity.DISCORD_URL)
+        );
 
-            if (intent != null) {
-                intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                startActivity(intent);
-            } else {
-                Toast.makeText(
-                        this,
-                        "Rio Rise não encontrado. Verifique se está instalado.",
-                        Toast.LENGTH_LONG
-                ).show();
-            }
+        Button discord2 = botao("\uD83D\uDCAC Discord 2");
+        discord2.setOnClickListener(
+                v -> abrirLink(MainActivity.DISCORD_URL2)
+        );
+
+        Button youtube = botao("\u25B6 YouTube");
+        youtube.setOnClickListener(
+                v -> abrirLink(MainActivity.YOUTUBE_URL)
+        );
+
+        conteudo.addView(
+                linhaBotoes(10, discord, discord2, youtube)
+        );
+
+        Button abrir = botao("Abrir app");
+        abrir.setOnClickListener(v -> {
+            Intent i = new Intent(this, MainActivity.class);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(i);
         });
-        conteudo.addView(abrirRioRise);
 
         Button fechar = botao("Fechar menu");
         fechar.setOnClickListener(v -> stopSelf());
-        conteudo.addView(fechar);
+
+        conteudo.addView(linhaBotoes(8, abrir, fechar));
 
         root.addView(
                 panel,
@@ -455,56 +453,20 @@ public class FloatingMenuService extends Service {
                         if (!moveu) {
                             if (panel.getVisibility() == View.VISIBLE) {
                                 panel.setVisibility(View.GONE);
+                                wm.updateViewLayout(root, lp);
                             } else {
                                 atualizarInfo();
-
-                                int largura = getResources()
-                                        .getDisplayMetrics().widthPixels;
-                                int altura = getResources()
-                                        .getDisplayMetrics().heightPixels;
-
-                                conteudo.measure(
-                                        View.MeasureSpec.makeMeasureSpec(
-                                                dp(LARGURA),
-                                                View.MeasureSpec.EXACTLY
-                                        ),
-                                        View.MeasureSpec.makeMeasureSpec(
-                                                0,
-                                                View.MeasureSpec.UNSPECIFIED
-                                        )
-                                );
-
-                                int h = Math.min(
-                                        conteudo.getMeasuredHeight(),
-                                        (int) (altura * 0.7)
-                                );
-
-                                panel.setLayoutParams(
-                                        new LinearLayout.LayoutParams(
-                                                dp(LARGURA),
-                                                h
-                                        )
-                                );
-
-                                int maxX =
-                                        largura - dp(LARGURA) - dp(8);
-                                if (lp.x > maxX) {
-                                    lp.x = Math.max(maxX, 0);
-                                }
-
-                                int maxY =
-                                        altura - dp(56) - h - dp(24);
-                                if (lp.y > maxY) {
-                                    lp.y = Math.max(maxY, 0);
-                                }
-
+                                panel.setAlpha(0f);
                                 panel.setVisibility(View.VISIBLE);
-                                wm.updateViewLayout(root, lp);
+                                reajustar();
+                                panel.animate()
+                                        .alpha(1f)
+                                        .setDuration(160)
+                                        .start();
                             }
                         }
                         return true;
                 }
-
                 return false;
             }
         });
@@ -514,6 +476,11 @@ public class FloatingMenuService extends Service {
 
     @Override
     public void onDestroy() {
+        if (pulso != null) {
+            pulso.cancel();
+            pulso = null;
+        }
+
         if (root != null) {
             try {
                 wm.removeView(root);
@@ -529,5 +496,5 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-                }
-            
+                    }
+    
