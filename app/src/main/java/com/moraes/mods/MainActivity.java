@@ -1,22 +1,34 @@
 package com.moraes.mods;
 
+import android.animation.ObjectAnimator;
+import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.ColorStateList;
+import android.graphics.LinearGradient;
+import android.graphics.Shader;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.Settings;
 import android.text.InputType;
 import android.view.Gravity;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
 import android.view.View;
+import android.view.animation.AccelerateDecelerateInterpolator;
+import android.view.animation.DecelerateInterpolator;
+import android.view.animation.OvershootInterpolator;
 import android.widget.Button;
 import android.widget.CheckBox;
 import android.widget.EditText;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
@@ -40,14 +52,18 @@ public class MainActivity extends Activity {
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
-    static final String VERSAO = "1.0";
+    static final String VERSAO = "2.0";
     // ======================
 
     static final int ACCENT = 0xFFB46BFF;
-    static final int BG = 0xFF000000;
-    static final int CARD = 0xFF140E22;
+    static final int ACCENT2 = 0xFFE06BFF;
+    static final int BG0 = 0xFF000000;
+    static final int BG1 = 0xFF0B0615;
+    static final int BG2 = 0xFF1A0B2E;
+    static final int CARD = 0xFF120B1F;
     static final int TXT = 0xFFFFFFFF;
-    static final int SUB = 0xFFB0B0B0;
+    static final int SUB = 0xFFA9A1B8;
+    static final int OK = 0xFF4ADE80;
 
     SharedPreferences sp;
     String chave = "";
@@ -56,16 +72,24 @@ public class MainActivity extends Activity {
     int diasRestantes = 0;
     boolean mostrar = false;
     TextView jogoValor;
+    ObjectAnimator flutuar;
 
+    boolean tempoOk = false;
+    boolean jaAvancou = false;
+    boolean verificandoSalva = false;
+    JSONObject resultadoSalva = null;
+    String salvaChave = null;
+
+    // ---------- utilidades visuais ----------
     int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
-    GradientDrawable shape(int fill, int stroke, int radius) {
+    GradientDrawable forma(int fill, int stroke, int radius) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
         g.setCornerRadius(radius);
-        if (stroke != 0) g.setStroke(dp(2), stroke);
+        if (stroke != 0) g.setStroke(Math.max(2, dp(1)), stroke);
         return g;
     }
 
@@ -78,16 +102,56 @@ public class MainActivity extends Activity {
         return t;
     }
 
-    Button btn(String t, boolean cheio, View.OnClickListener c) {
+    void gradiente(final TextView t) {
+        t.post(() -> {
+            float tw = t.getPaint().measureText(t.getText().toString());
+            float x0 = (t.getWidth() - tw) / 2f;
+            t.getPaint().setShader(new LinearGradient(x0, 0, x0 + tw, 0,
+                    ACCENT, ACCENT2, Shader.TileMode.CLAMP));
+            t.invalidate();
+        });
+    }
+
+    void efeitoToque(View v) {
+        v.setOnTouchListener((x, e) -> {
+            switch (e.getAction()) {
+                case MotionEvent.ACTION_DOWN:
+                    x.animate().scaleX(0.96f).scaleY(0.96f).setDuration(90).start();
+                    break;
+                case MotionEvent.ACTION_UP:
+                case MotionEvent.ACTION_CANCEL:
+                    x.animate().scaleX(1f).scaleY(1f).setDuration(140).start();
+                    break;
+                default:
+                    break;
+            }
+            return false;
+        });
+    }
+
+    Button btn(String t, boolean cheio, final View.OnClickListener c) {
         Button b = new Button(this);
         b.setText(t);
         b.setTextSize(13);
         b.setAllCaps(true);
         b.setTypeface(Typeface.DEFAULT_BOLD);
         b.setTextColor(TXT);
-        b.setMinHeight(dp(52));
-        b.setBackground(shape(cheio ? ACCENT : 0xFF161616, ACCENT, dp(14)));
-        b.setOnClickListener(c);
+        b.setLetterSpacing(0.05f);
+        b.setMinHeight(dp(54));
+        b.setStateListAnimator(null);
+        if (cheio) {
+            GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    new int[]{0xFF8E4DFF, ACCENT2});
+            g.setCornerRadius(dp(16));
+            b.setBackground(g);
+        } else {
+            b.setBackground(forma(CARD, 0x99B46BFF, dp(16)));
+        }
+        efeitoToque(b);
+        b.setOnClickListener(x -> {
+            x.performHapticFeedback(HapticFeedbackConstants.KEYBOARD_TAP);
+            if (c != null) c.onClick(x);
+        });
         return b;
     }
 
@@ -115,39 +179,93 @@ public class MainActivity extends Activity {
     LinearLayout coluna() {
         LinearLayout l = new LinearLayout(this);
         l.setOrientation(LinearLayout.VERTICAL);
-        l.setPadding(dp(20), dp(24), dp(20), dp(32));
+        l.setPadding(dp(20), dp(28), dp(20), dp(32));
         return l;
+    }
+
+    void entrada(LinearLayout l) {
+        for (int i = 0; i < l.getChildCount(); i++) {
+            View c = l.getChildAt(i);
+            c.setAlpha(0f);
+            c.setTranslationY(dp(24));
+            c.animate().alpha(1f).translationY(0f)
+                    .setStartDelay(60L * i).setDuration(380)
+                    .setInterpolator(new DecelerateInterpolator()).start();
+        }
     }
 
     void tela(LinearLayout l) {
         ScrollView sv = new ScrollView(this);
-        sv.setBackgroundColor(BG);
+        sv.setBackground(new GradientDrawable(GradientDrawable.Orientation.TOP_BOTTOM,
+                new int[]{BG0, BG1, BG2}));
         sv.setFillViewport(true);
         sv.addView(l);
         setContentView(sv);
+        entrada(l);
+    }
+
+    void pararFlutuar() {
+        if (flutuar != null) {
+            flutuar.cancel();
+            flutuar = null;
+        }
+    }
+
+    FrameLayout logoBrilho(int logoDp) {
+        int caixa = logoDp + 90;
+        FrameLayout f = new FrameLayout(this);
+        GradientDrawable g = new GradientDrawable();
+        g.setShape(GradientDrawable.RECTANGLE);
+        g.setGradientType(GradientDrawable.RADIAL_GRADIENT);
+        g.setGradientRadius(dp(caixa) / 2f);
+        g.setColors(new int[]{0x66B46BFF, 0x00B46BFF});
+        f.setBackground(g);
+
+        ImageView logo = new ImageView(this);
+        logo.setImageResource(R.drawable.logo);
+        f.addView(logo, new FrameLayout.LayoutParams(dp(logoDp), dp(logoDp), Gravity.CENTER));
+
+        flutuar = ObjectAnimator.ofFloat(logo, "translationY", 0f, (float) -dp(7), 0f);
+        flutuar.setDuration(2800);
+        flutuar.setRepeatCount(ValueAnimator.INFINITE);
+        flutuar.setInterpolator(new AccelerateDecelerateInterpolator());
+        flutuar.start();
+
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(caixa), dp(caixa));
+        p.gravity = Gravity.CENTER_HORIZONTAL;
+        f.setLayoutParams(p);
+        return f;
     }
 
     LinearLayout card() {
         LinearLayout c = new LinearLayout(this);
         c.setOrientation(LinearLayout.VERTICAL);
         c.setPadding(dp(18), dp(10), dp(18), dp(10));
-        c.setBackground(shape(CARD, 0xFF333333, dp(16)));
+        c.setBackground(forma(CARD, 0x44B46BFF, dp(20)));
         return c;
+    }
+
+    View divisor() {
+        View v = new View(this);
+        v.setBackgroundColor(0x22B46BFF);
+        v.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Math.max(1, dp(1) / 2)));
+        return v;
     }
 
     LinearLayout item(String rotulo, String valor) {
         LinearLayout i = new LinearLayout(this);
         i.setOrientation(LinearLayout.VERTICAL);
-        i.setPadding(0, dp(8), 0, dp(8));
-        i.addView(txt(rotulo, 14, SUB, false));
+        i.setPadding(0, dp(10), 0, dp(10));
+        i.addView(txt(rotulo, 13, SUB, false));
         i.addView(txt(valor, 18, TXT, true));
         return i;
     }
 
     TextView secao(String s) {
-        TextView t = txt(s, 14, ACCENT, true);
-        t.setLetterSpacing(0.05f);
-        t.setPadding(dp(4), dp(22), 0, 0);
+        TextView t = txt(s, 13, ACCENT, true);
+        t.setLetterSpacing(0.12f);
+        t.setPadding(dp(4), dp(24), 0, 0);
         return t;
     }
 
@@ -187,7 +305,7 @@ public class MainActivity extends Activity {
                 c.setConnectTimeout(10000);
                 c.setReadTimeout(10000);
                 c.setRequestProperty("Content-Type", "application/json");
-                c.setRequestProperty("User-Agent", "MoraesMods/1.0");
+                c.setRequestProperty("User-Agent", "MoraesMods/2.0");
                 c.setDoOutput(true);
                 JSONObject corpo = new JSONObject();
                 corpo.put("key", key);
@@ -258,42 +376,58 @@ public class MainActivity extends Activity {
         mostrarLogin(null);
     }
 
-    // ---------- telas ----------
+    // ---------- ciclo de vida ----------
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         sp = getSharedPreferences("k", MODE_PRIVATE);
-        getWindow().setStatusBarColor(BG);
-        getWindow().setNavigationBarColor(BG);
+        getWindow().setStatusBarColor(BG0);
+        getWindow().setNavigationBarColor(BG0);
 
-        final String salva = sp.getString("key", null);
-        if (salva == null) {
+        mostrarAbertura();
+
+        salvaChave = sp.getString("key", null);
+        if (salvaChave != null) {
+            verificandoSalva = true;
+            verificar(salvaChave, r -> {
+                resultadoSalva = r;
+                verificandoSalva = false;
+                avancar();
+            });
+        }
+        new Handler(Looper.getMainLooper()).postDelayed(() -> {
+            tempoOk = true;
+            avancar();
+        }, 1300);
+    }
+
+    void avancar() {
+        if (jaAvancou || !tempoOk || verificandoSalva || isFinishing()) return;
+        jaAvancou = true;
+        if (salvaChave == null) {
             mostrarLogin(null);
             return;
         }
-        mostrarCarregando();
-        verificar(salva, r -> {
-            if (r.optBoolean("ok")) {
-                aplicar(salva, r);
+        JSONObject r = resultadoSalva;
+        if (r != null && r.optBoolean("ok")) {
+            aplicar(salvaChave, r);
+            mostrarPainel();
+            return;
+        }
+        String erro = r == null ? "network" : r.optString("error", "");
+        if (erro.equals("network")) {
+            String exp = sp.getString("exp", "");
+            if (!exp.isEmpty() && diasLocal(exp) >= 0) {
+                chave = salvaChave;
+                vendedor = sp.getString("seller", "-");
+                expira = exp;
+                diasRestantes = diasLocal(exp);
                 mostrarPainel();
                 return;
             }
-            String erro = r.optString("error", "");
-            if (erro.equals("network")) {
-                // sem internet: usa o ultimo vencimento conhecido
-                String exp = sp.getString("exp", "");
-                if (!exp.isEmpty() && diasLocal(exp) >= 0) {
-                    chave = salva;
-                    vendedor = sp.getString("seller", "-");
-                    expira = exp;
-                    diasRestantes = diasLocal(exp);
-                    mostrarPainel();
-                    return;
-                }
-            }
-            sp.edit().remove("key").remove("seller").remove("exp").apply();
-            mostrarLogin(msgErro(erro));
-        });
+        }
+        sp.edit().remove("key").remove("seller").remove("exp").apply();
+        mostrarLogin(msgErro(erro));
     }
 
     @Override
@@ -309,47 +443,61 @@ public class MainActivity extends Activity {
         if (jogoValor != null) jogoValor.setText(nomeJogo());
     }
 
-    void mostrarCarregando() {
+    @Override
+    protected void onDestroy() {
+        pararFlutuar();
+        super.onDestroy();
+    }
+
+    // ---------- telas ----------
+    void mostrarAbertura() {
+        pararFlutuar();
         jogoValor = null;
         LinearLayout l = coluna();
         l.setGravity(Gravity.CENTER_HORIZONTAL);
 
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.logo);
-        LinearLayout.LayoutParams lpl = new LinearLayout.LayoutParams(dp(120), dp(120));
-        lpl.gravity = Gravity.CENTER_HORIZONTAL;
-        lpl.topMargin = dp(120);
-        l.addView(logo, lpl);
+        FrameLayout logo = logoBrilho(150);
+        LinearLayout.LayoutParams pl = (LinearLayout.LayoutParams) logo.getLayoutParams();
+        pl.topMargin = dp(110);
+        logo.setScaleX(0.6f);
+        logo.setScaleY(0.6f);
+        logo.animate().scaleX(1f).scaleY(1f).setDuration(800)
+                .setInterpolator(new OvershootInterpolator()).start();
+        l.addView(logo);
 
-        TextView t = txt("Verificando acesso...", 16, SUB, false);
+        TextView t = txt("MORAES MODS", 28, ACCENT, true);
         t.setGravity(Gravity.CENTER);
-        t.setPadding(0, dp(24), 0, 0);
+        t.setLetterSpacing(0.2f);
+        t.setPadding(0, dp(18), 0, 0);
+        gradiente(t);
         l.addView(t);
+
+        TextView s = txt("CARREGANDO...", 12, SUB, false);
+        s.setGravity(Gravity.CENTER);
+        s.setLetterSpacing(0.3f);
+        s.setPadding(0, dp(10), 0, 0);
+        l.addView(s);
 
         tela(l);
     }
 
     void mostrarLogin(String erro) {
+        pararFlutuar();
         jogoValor = null;
         LinearLayout l = coluna();
 
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.logo);
-        LinearLayout.LayoutParams lpl = new LinearLayout.LayoutParams(dp(120), dp(120));
-        lpl.gravity = Gravity.CENTER_HORIZONTAL;
-        lpl.topMargin = dp(32);
-        l.addView(logo, lpl);
+        l.addView(logoBrilho(110));
 
         TextView t = txt("MORAES MODS", 28, ACCENT, true);
         t.setGravity(Gravity.CENTER);
         t.setLetterSpacing(0.2f);
-        t.setPadding(0, dp(16), 0, 0);
+        gradiente(t);
         l.addView(t);
 
-        TextView s = txt("ACESSO POR CHAVE", 13, SUB, false);
+        TextView s = txt("ACESSO POR CHAVE", 12, SUB, false);
         s.setGravity(Gravity.CENTER);
         s.setLetterSpacing(0.3f);
-        s.setPadding(0, dp(4), 0, dp(28));
+        s.setPadding(0, dp(6), 0, dp(26));
         l.addView(s);
 
         final EditText campo = new EditText(this);
@@ -360,8 +508,10 @@ public class MainActivity extends Activity {
         campo.setInputType(InputType.TYPE_CLASS_TEXT
                 | InputType.TYPE_TEXT_FLAG_CAP_CHARACTERS
                 | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
-        campo.setBackground(shape(CARD, 0, dp(14)));
+        campo.setBackground(forma(CARD, 0x55B46BFF, dp(16)));
         campo.setPadding(dp(18), dp(16), dp(18), dp(16));
+        campo.setOnFocusChangeListener((x, foco) ->
+                campo.setBackground(forma(CARD, foco ? ACCENT : 0x55B46BFF, dp(16))));
         l.addView(campo, mw(0));
 
         final CheckBox salvar = new CheckBox(this);
@@ -371,21 +521,21 @@ public class MainActivity extends Activity {
         salvar.setButtonTintList(ColorStateList.valueOf(ACCENT));
         l.addView(salvar, mw(6));
 
-        final TextView msg = txt(erro == null ? "" : erro, 14, ACCENT, true);
+        final TextView msg = txt(erro == null ? "" : erro, 14, ACCENT2, true);
         msg.setGravity(Gravity.CENTER);
         l.addView(msg, mw(8));
 
-        final Button entrar = btn("ENTRAR", true, null);
-        entrar.setOnClickListener(v -> {
+        final Button[] entrar = new Button[1];
+        entrar[0] = btn("ENTRAR", true, v -> {
             final String k = campo.getText().toString().trim().toUpperCase();
             if (k.isEmpty()) {
                 msg.setText("Cole sua chave");
                 return;
             }
-            entrar.setEnabled(false);
+            entrar[0].setEnabled(false);
             msg.setText("Verificando...");
             verificar(k, r -> {
-                entrar.setEnabled(true);
+                entrar[0].setEnabled(true);
                 if (!r.optBoolean("ok")) {
                     msg.setText(msgErro(r.optString("error", "")));
                     return;
@@ -395,26 +545,23 @@ public class MainActivity extends Activity {
                 mostrarPainel();
             });
         });
-        l.addView(linha(12, entrar));
+        l.addView(linha(12, entrar[0]));
 
         l.addView(linha(14,
-                btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
-                btn("DISCORD", false, v -> abrirLink(DISCORD_URL))));
+                btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
+                btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
         l.addView(linha(10,
-                btn("DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
+                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
 
         tela(l);
     }
 
     void mostrarPainel() {
+        pararFlutuar();
         mostrar = false;
         LinearLayout l = coluna();
 
-        ImageView logo = new ImageView(this);
-        logo.setImageResource(R.drawable.logo);
-        LinearLayout.LayoutParams lpl = new LinearLayout.LayoutParams(dp(90), dp(90));
-        lpl.gravity = Gravity.CENTER_HORIZONTAL;
-        l.addView(logo, lpl);
+        l.addView(logoBrilho(84));
 
         LinearLayout topo = new LinearLayout(this);
         topo.setOrientation(LinearLayout.HORIZONTAL);
@@ -428,65 +575,4 @@ public class MainActivity extends Activity {
             ver.setText(mostrar ? "OCULTAR" : "VER");
         });
         topo.addView(chaveView, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        topo.addView(ver);
-        l.addView(topo, mw(16));
-
-        l.addView(secao("INFORMAÇÕES DA CHAVE"));
-        LinearLayout c1 = card();
-        c1.addView(item("Vendedor", vendedor));
-        c1.addView(item("Expiração", dataBonita(expira)));
-        c1.addView(item("Dias restantes", String.valueOf(diasRestantes)));
-        c1.addView(item("Status", "Ativa"));
-        l.addView(c1, mw(8));
-
-        l.addView(secao("INFORMAÇÕES DO SOFTWARE"));
-        LinearLayout c2 = card();
-        c2.addView(item("Versão", VERSAO));
-        LinearLayout ij = item("Jogo escolhido", nomeJogo());
-        jogoValor = (TextView) ij.getChildAt(1);
-        c2.addView(ij);
-        l.addView(c2, mw(8));
-
-        l.addView(linha(22, btn("COMEÇAR JOGO", true, v -> {
-            PackageManager pm = getPackageManager();
-            Intent q = new Intent(Intent.ACTION_MAIN);
-            q.addCategory(Intent.CATEGORY_LAUNCHER);
-            for (ResolveInfo r : pm.queryIntentActivities(q, 0)) {
-                String nome = r.loadLabel(pm).toString();
-                if (nome.toLowerCase().replace(" ", "").contains("riorise")) {
-                    sp.edit().putString("pkg", r.activityInfo.packageName)
-                            .putString("label", nome).apply();
-                    if (jogoValor != null) jogoValor.setText(nome);
-                    break;
-                }
-            }
-            String pkg = sp.getString("pkg", null);
-            Intent i = pkg == null ? null : pm.getLaunchIntentForPackage(pkg);
-            if (i == null) {
-                Toast.makeText(this, "Rio Rise não encontrado", Toast.LENGTH_SHORT).show();
-                return;
-            }
-            if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Ative \"Permitir sobre outros apps\" e toque em COMEÇAR JOGO de novo",
-                        Toast.LENGTH_LONG).show();
-                startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
-                        Uri.parse("package:" + getPackageName())));
-                return;
-            }
-            startForegroundService(new Intent(this, FloatingMenuService.class));
-            startActivity(i);
-        })));
-
-        l.addView(linha(18,
-                btn("YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
-                btn("DISCORD", false, v -> abrirLink(DISCORD_URL))));
-        l.addView(linha(10,
-                btn("DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
-
-        l.addView(linha(10, btn("SAIR", false, v -> sair())));
-
-        tela(l);
-    }
-    }
-            
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
