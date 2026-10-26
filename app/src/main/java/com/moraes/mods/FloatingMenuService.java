@@ -287,7 +287,7 @@ public class FloatingMenuService extends Service {
         titulo.setLetterSpacing(0.15f);
         conteudo.addView(titulo);
 
-        TextView faixa = texto("MODO MENU", 10, SUB, true);
+        TextView faixa = texto("MODO DEMONSTRAÇÃO", 10, SUB, true);
         faixa.setLetterSpacing(0.15f);
         faixa.setPadding(dp(10), dp(3), dp(10), dp(3));
         faixa.setBackground(box(0x22B46BFF, 0x55B46BFF, dp(10)));
@@ -309,7 +309,7 @@ public class FloatingMenuService extends Service {
         grupo("\u25C9 VISUAL / ESP", "Linha nos jogadores", "Caixa nos jogadores",
                 "Esqueleto dos players", "Campo de visão do Aimbot");
 
-        TextView aviso = texto("algumas funções teste: pode nao funciona perfeitamente.", 11, SUB, false);
+        TextView aviso = texto("Demonstração visual: estas opções não alteram o jogo.", 11, SUB, false);
         aviso.setPadding(dp(4), dp(10), 0, dp(2));
         conteudo.addView(aviso);
 
@@ -419,5 +419,5 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-            }
-                        
+    }
+                
