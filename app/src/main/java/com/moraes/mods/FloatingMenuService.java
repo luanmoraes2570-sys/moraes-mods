@@ -24,6 +24,7 @@ import android.widget.Button;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
+import android.widget.SeekBar;
 import android.widget.Switch;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -107,6 +108,57 @@ public class FloatingMenuService extends Service {
         return sw;
     }
 
+    // opcao com barra de nivel de 1 a 5 (so visual): aparece quando o interruptor liga
+    LinearLayout opcaoNivel(String nome) {
+        LinearLayout bloco = new LinearLayout(this);
+        bloco.setOrientation(LinearLayout.VERTICAL);
+
+        final LinearLayout extra = new LinearLayout(this);
+        extra.setOrientation(LinearLayout.VERTICAL);
+        extra.setPadding(dp(6), 0, dp(6), dp(6));
+        extra.setVisibility(View.GONE);
+
+        final TextView nivel = texto("Nível: 3 / 5", 12, ACCENT, true);
+        extra.addView(nivel);
+
+        SeekBar barra = new SeekBar(this);
+        barra.setMax(4);
+        barra.setProgress(2);
+        barra.setProgressTintList(ColorStateList.valueOf(ACCENT));
+        barra.setThumbTintList(ColorStateList.valueOf(ACCENT2));
+        barra.setProgressBackgroundTintList(ColorStateList.valueOf(0x55888888));
+        barra.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar sb, int p, boolean doUsuario) {
+                nivel.setText("Nível: " + (p + 1) + " / 5");
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar sb) {
+            }
+
+            @Override
+            public void onStopTrackingTouch(SeekBar sb) {
+            }
+        });
+        barra.setOnTouchListener((v, e) -> {
+            boolean solto = e.getAction() == MotionEvent.ACTION_UP
+                    || e.getAction() == MotionEvent.ACTION_CANCEL;
+            v.getParent().requestDisallowInterceptTouchEvent(!solto);
+            return false;
+        });
+        extra.addView(barra);
+
+        Switch sw = opcao(nome);
+        sw.setOnCheckedChangeListener((btn, ligado) -> {
+            extra.setVisibility(ligado ? View.VISIBLE : View.GONE);
+            reajustar();
+        });
+        bloco.addView(sw);
+        bloco.addView(extra);
+        return bloco;
+    }
+
     Button botao(String t) {
         Button b = new Button(this);
         b.setText(t);
@@ -138,7 +190,7 @@ public class FloatingMenuService extends Service {
         return r;
     }
 
-    // titulo que abre e fecha um grupo de opcoes (VISUAL)
+    // titulo que abre e fecha um grupo de opcoes (so visual)
     void grupo(final String titulo, String... opcoes) {
         final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT, true);
         cab.setLetterSpacing(0.06f);
@@ -151,7 +203,10 @@ public class FloatingMenuService extends Service {
         final LinearLayout corpo = new LinearLayout(this);
         corpo.setOrientation(LinearLayout.VERTICAL);
         corpo.setVisibility(View.GONE);
-        for (String o : opcoes) corpo.addView(opcao(o));
+        for (String o : opcoes) {
+            if (o.endsWith("#")) corpo.addView(opcaoNivel(o.substring(0, o.length() - 1)));
+            else corpo.addView(opcao(o));
+        }
 
         cab.setOnClickListener(v -> {
             boolean abrir = corpo.getVisibility() != View.VISIBLE;
@@ -232,7 +287,7 @@ public class FloatingMenuService extends Service {
         titulo.setLetterSpacing(0.15f);
         conteudo.addView(titulo);
 
-        TextView faixa = texto("ALGUMA FUNÇÃO ESTA EM TESTE!", 10, SUB, true);
+        TextView faixa = texto("MODO MENU", 10, SUB, true);
         faixa.setLetterSpacing(0.15f);
         faixa.setPadding(dp(10), dp(3), dp(10), dp(3));
         faixa.setBackground(box(0x22B46BFF, 0x55B46BFF, dp(10)));
@@ -247,14 +302,14 @@ public class FloatingMenuService extends Service {
         conteudo.addView(infoVendedor);
         conteudo.addView(infoDias);
 
-        grupo("\u25C8 FARMS AUTOMÁTICOS", "Farm Mina", "Farm Fazenda", "Farm iFood");
+        grupo("\u25C8 FARMS AUTOMÁTICOS", "Farm Mina", "Farm Fazenda", "Farm iFood#");
         grupo("\u2699 AJUSTES DE FARM", "Corrida automática", "Remover colisão");
         grupo("\u25A3 FARMS SEMI-AUTOMATICO", "Farm caminhão", "Farm lixeiro");
         grupo("\u25C9 COMBATE / PLAYER", "Aimbot (mira automática)", "NoClip", "Speed");
         grupo("\u25C9 VISUAL / ESP", "Linha nos jogadores", "Caixa nos jogadores",
                 "Esqueleto dos players", "Campo de visão do Aimbot");
 
-        TextView aviso = texto("Alguma função estão em fase de teste !.", 11, SUB, false);
+        TextView aviso = texto("algumas funções teste: pode nao funciona perfeitamente.", 11, SUB, false);
         aviso.setPadding(dp(4), dp(10), 0, dp(2));
         conteudo.addView(aviso);
 
@@ -364,5 +419,5 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-    }
-            
+            }
+                        
