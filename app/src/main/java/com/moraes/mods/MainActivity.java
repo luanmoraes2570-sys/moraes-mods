@@ -51,7 +51,6 @@ public class MainActivity extends Activity {
     static final String API = "https://moraes-keys.luanmoraes2570.workers.dev";
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
-    static final String LOJA_OFICIAL_URL = "https://minhaloja-5hj6iftp.manus.space";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
     static final String VERSAO = "2.0";
     // ======================
@@ -648,9 +647,7 @@ public class MainActivity extends Activity {
 
         l.addView(linha(14,
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
-                btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL)),
-                btn("\uD83D\uDCAC LOJA OFICIAL", false, v -> abrirLink(LOJA_URL))));
-                                                                                                               
+                btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
         l.addView(linha(10,
                 btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
 

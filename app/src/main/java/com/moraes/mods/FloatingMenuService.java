@@ -419,5 +419,4 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-    }
-                
+}
