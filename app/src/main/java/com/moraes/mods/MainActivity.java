@@ -648,7 +648,9 @@ public class MainActivity extends Activity {
 
         l.addView(linha(14,
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
-                btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
+                btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL)),
+                btn("\uD83D\uDCAC LOJA OFICIAL", false, v -> abrirLink(LOJA_URL))));
+                                                                                                               
         l.addView(linha(10,
                 btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
 
