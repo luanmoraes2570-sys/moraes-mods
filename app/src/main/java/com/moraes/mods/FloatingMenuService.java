@@ -138,7 +138,7 @@ public class FloatingMenuService extends Service {
         return r;
     }
 
-    // titulo que abre e fecha um grupo de opcoes ( TESTE)
+    // titulo que abre e fecha um grupo de opcoes (VISUAL)
     void grupo(final String titulo, String... opcoes) {
         final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT, true);
         cab.setLetterSpacing(0.06f);
