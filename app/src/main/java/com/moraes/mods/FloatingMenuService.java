@@ -63,14 +63,9 @@ public class FloatingMenuService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
-        NotificationChannel ch = new NotificationChannel(
-                "menu",
-                "Menu flutuante",
-                NotificationManager.IMPORTANCE_LOW
-        );
-        getSystemService(NotificationManager.class)
-                .createNotificationChannel(ch);
-
+        NotificationChannel ch = new NotificationChannel("menu", "Menu flutuante",
+                NotificationManager.IMPORTANCE_LOW);
+        getSystemService(NotificationManager.class).createNotificationChannel(ch);
         Notification n = new Notification.Builder(this, "menu")
                 .setContentTitle("Moraes Mods: menu ativo")
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
@@ -82,16 +77,12 @@ public class FloatingMenuService extends Service {
             try {
                 build();
             } catch (Exception e) {
-                Toast.makeText(
-                        this,
-                        "Ative a permissão de sobrepor outros apps",
-                        Toast.LENGTH_LONG
-                ).show();
+                Toast.makeText(this, "Ative a permissão de sobrepor outros apps",
+                        Toast.LENGTH_LONG).show();
                 root = null;
                 stopSelf();
             }
         }
-
         return START_STICKY;
     }
 
@@ -110,20 +101,9 @@ public class FloatingMenuService extends Service {
         sw.setTextColor(TXT);
         sw.setTextSize(14);
         sw.setPadding(dp(6), dp(8), dp(4), dp(8));
-
-        int[][] estados = {
-                {android.R.attr.state_checked},
-                {}
-        };
-
-        sw.setThumbTintList(new ColorStateList(
-                estados,
-                new int[]{ACCENT, 0xFF888888}
-        ));
-        sw.setTrackTintList(new ColorStateList(
-                estados,
-                new int[]{0x66B46BFF, 0x44888888}
-        ));
+        int[][] estados = {{android.R.attr.state_checked}, {}};
+        sw.setThumbTintList(new ColorStateList(estados, new int[]{ACCENT, 0xFF888888}));
+        sw.setTrackTintList(new ColorStateList(estados, new int[]{0x66B46BFF, 0x44888888}));
         return sw;
     }
 
@@ -145,49 +125,33 @@ public class FloatingMenuService extends Service {
     LinearLayout linhaBotoes(int topDp, Button... bs) {
         LinearLayout r = new LinearLayout(this);
         r.setOrientation(LinearLayout.HORIZONTAL);
-
         for (int i = 0; i < bs.length; i++) {
-            LinearLayout.LayoutParams p =
-                    new LinearLayout.LayoutParams(
-                            0,
-                            LinearLayout.LayoutParams.WRAP_CONTENT,
-                            1f
-                    );
+            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(
+                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             if (i > 0) p.leftMargin = dp(6);
             r.addView(bs[i], p);
         }
-
-        LinearLayout.LayoutParams pr =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
+        LinearLayout.LayoutParams pr = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         pr.topMargin = dp(topDp);
         r.setLayoutParams(pr);
         return r;
     }
 
-    // Título que abre e fecha um grupo de opções (só visual)
+    // titulo que abre e fecha um grupo de opcoes (so visual)
     void grupo(final String titulo, String... opcoes) {
         final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT, true);
         cab.setLetterSpacing(0.06f);
         cab.setPadding(dp(12), dp(11), dp(12), dp(11));
         cab.setBackground(box(CARD, 0x44B46BFF, dp(12)));
-
-        LinearLayout.LayoutParams pc =
-                new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT,
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                );
+        LinearLayout.LayoutParams pc = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         pc.topMargin = dp(8);
 
         final LinearLayout corpo = new LinearLayout(this);
         corpo.setOrientation(LinearLayout.VERTICAL);
         corpo.setVisibility(View.GONE);
-
-        for (String o : opcoes) {
-            corpo.addView(opcao(o));
-        }
+        for (String o : opcoes) corpo.addView(opcao(o));
 
         cab.setOnClickListener(v -> {
             boolean abrir = corpo.getVisibility() != View.VISIBLE;
@@ -195,82 +159,49 @@ public class FloatingMenuService extends Service {
             cab.setText((abrir ? "\u25BE  " : "\u25B8  ") + titulo);
             reajustar();
         });
-
         conteudo.addView(cab, pc);
         conteudo.addView(corpo);
     }
 
     void abrirLink(String url) {
         if (url == null || url.isEmpty()) {
-            Toast.makeText(
-                    this,
-                    "Link ainda não configurado",
-                    Toast.LENGTH_SHORT
-            ).show();
+            Toast.makeText(this, "Link ainda não configurado", Toast.LENGTH_SHORT).show();
             return;
         }
-
         try {
             Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         } catch (Exception e) {
-            Toast.makeText(
-                    this,
-                    "Não foi possível abrir o link",
-                    Toast.LENGTH_SHORT
-            ).show();
+            Toast.makeText(this, "Não foi possível abrir o link", Toast.LENGTH_SHORT).show();
         }
     }
 
     void atualizarInfo() {
         SharedPreferences sp = getSharedPreferences("k", MODE_PRIVATE);
         infoVendedor.setText("Vendedor: " + sp.getString("seller", "-"));
-
         String dias = "-";
         try {
-            long d = ChronoUnit.DAYS.between(
-                    LocalDate.now(),
-                    LocalDate.parse(sp.getString("exp", ""))
-            );
+            long d = ChronoUnit.DAYS.between(LocalDate.now(), LocalDate.parse(sp.getString("exp", "")));
             dias = String.valueOf(Math.max(d, 0));
         } catch (Exception ignored) {
         }
-
         infoDias.setText("Dias restantes: " + dias);
     }
 
-    // Mede o painel, limita a 70% da tela e mantém tudo dentro da tela
+    // mede o painel, limita a 70% da tela e mantem tudo dentro da tela
     void reajustar() {
         int largura = getResources().getDisplayMetrics().widthPixels;
         int altura = getResources().getDisplayMetrics().heightPixels;
-
         conteudo.measure(
-                View.MeasureSpec.makeMeasureSpec(
-                        dp(LARGURA),
-                        View.MeasureSpec.EXACTLY
-                ),
-                View.MeasureSpec.makeMeasureSpec(
-                        0,
-                        View.MeasureSpec.UNSPECIFIED
-                )
-        );
-
-        int h = Math.min(
-                conteudo.getMeasuredHeight(),
-                (int) (altura * 0.7f)
-        );
-
-        panel.setLayoutParams(
-                new LinearLayout.LayoutParams(dp(LARGURA), h)
-        );
-
+                View.MeasureSpec.makeMeasureSpec(dp(LARGURA), View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        int h = Math.min(conteudo.getMeasuredHeight(), (int) (altura * 0.7f));
+        panel.setLayoutParams(new LinearLayout.LayoutParams(dp(LARGURA), h));
         int maxX = largura - dp(LARGURA) - dp(8);
         if (lp.x > maxX) lp.x = Math.max(maxX, 0);
-
         int maxY = altura - dp(56) - h - dp(24);
         if (lp.y > maxY) lp.y = Math.max(maxY, 0);
-
         wm.updateViewLayout(root, lp);
     }
 
@@ -280,18 +211,9 @@ public class FloatingMenuService extends Service {
 
         final ImageView bolinha = new ImageView(this);
         bolinha.setImageResource(R.drawable.logo);
-        root.addView(
-                bolinha,
-                new LinearLayout.LayoutParams(dp(56), dp(56))
-        );
+        root.addView(bolinha, new LinearLayout.LayoutParams(dp(56), dp(56)));
 
-        pulso = ObjectAnimator.ofFloat(
-                bolinha,
-                "alpha",
-                1f,
-                0.8f,
-                1f
-        );
+        pulso = ObjectAnimator.ofFloat(bolinha, "alpha", 1f, 0.8f, 1f);
         pulso.setDuration(2600);
         pulso.setRepeatCount(ValueAnimator.INFINITE);
         pulso.setInterpolator(new AccelerateDecelerateInterpolator());
@@ -310,80 +232,47 @@ public class FloatingMenuService extends Service {
         titulo.setLetterSpacing(0.15f);
         conteudo.addView(titulo);
 
+        TextView faixa = texto("MODO DEMONSTRAÇÃO", 10, SUB, true);
+        faixa.setLetterSpacing(0.15f);
+        faixa.setPadding(dp(10), dp(3), dp(10), dp(3));
+        faixa.setBackground(box(0x22B46BFF, 0x55B46BFF, dp(10)));
+        LinearLayout.LayoutParams pf = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        pf.topMargin = dp(6);
+        conteudo.addView(faixa, pf);
+
         infoVendedor = texto("", 13, SUB, false);
         infoDias = texto("", 13, SUB, false);
         infoVendedor.setPadding(0, dp(10), 0, 0);
         conteudo.addView(infoVendedor);
         conteudo.addView(infoDias);
 
-        grupo(
-                "\u25C8 FARMS AUTOMÁTICOS",
-                "Farm Mina",
-                "Farm Fazenda",
-                "Farm iFood"
-        );
-        grupo(
-                "\u2699 AJUSTES DE FARM",
-                "Corrida automática",
-                "Remover colisão"
-        );
-        grupo(
-                "\u25A3 FARMS SEMI-AUTOMATICO",
-                "Farm caminhão",
-                "Farm lixeiro"
-        );
-        grupo(
-                "\u25C9 COMBATE / PLAYER",
-                "Aimbot (mira automática)",
-                "NoClip",
-                "Speed"
-        );
-        grupo(
-                "\u25C9 VISUAL / ESP",
-                "Linha nos jogadores",
-                "Caixa nos jogadores",
-                "Esqueleto dos players",
-                "Campo de visão do Aimbot"
-        );
+        grupo("\u25C8 FARMS AUTOMÁTICOS", "Farm Mina", "Farm Fazenda", "Farm iFood");
+        grupo("\u2699 AJUSTES DE FARM", "Corrida automática", "Remover colisão");
+        grupo("\u25A3 FARMS SEMI-AUTOMATICO", "Farm caminhão", "Farm lixeiro");
+        grupo("\u25C9 COMBATE / PLAYER", "Aimbot (mira automática)", "NoClip", "Speed");
+        grupo("\u25C9 VISUAL / ESP", "Linha nos jogadores", "Caixa nos jogadores",
+                "Esqueleto dos players", "Campo de visão do Aimbot");
 
-        TextView aviso = texto(
-                "Demonstração visual: estas opções não alteram o jogo.",
-                11,
-                SUB,
-                false
-        );
+        TextView aviso = texto("Alguma função estão em fase de teste !.", 11, SUB, false);
         aviso.setPadding(dp(4), dp(10), 0, dp(2));
         conteudo.addView(aviso);
 
         Switch tela = opcao("Manter tela ligada");
         tela.setOnCheckedChangeListener((btn, ligado) -> {
-            if (ligado) {
-                lp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
-            } else {
-                lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
-            }
+            if (ligado) lp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+            else lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             wm.updateViewLayout(root, lp);
         });
         conteudo.addView(tela);
 
         Button discord = botao("\uD83D\uDCAC Discord");
-        discord.setOnClickListener(
-                v -> abrirLink(MainActivity.DISCORD_URL)
-        );
-
+        discord.setOnClickListener(v -> abrirLink(MainActivity.DISCORD_URL));
         Button discord2 = botao("\uD83D\uDCAC Discord 2");
-        discord2.setOnClickListener(
-                v -> abrirLink(MainActivity.DISCORD_URL2)
-        );
-
+        discord2.setOnClickListener(v -> abrirLink(MainActivity.DISCORD_URL2));
         Button youtube = botao("\u25B6 YouTube");
-        youtube.setOnClickListener(
-                v -> abrirLink(MainActivity.YOUTUBE_URL)
-        );
-
-        conteudo.addView(
-                linhaBotoes(10, discord, discord2, youtube)
-        );
+        youtube.setOnClickListener(v -> abrirLink(MainActivity.YOUTUBE_URL));
+        conteudo.addView(linhaBotoes(10, discord, discord2, youtube));
 
         Button abrir = botao("Abrir app");
         abrir.setOnClickListener(v -> {
@@ -391,28 +280,19 @@ public class FloatingMenuService extends Service {
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             startActivity(i);
         });
-
         Button fechar = botao("Fechar menu");
         fechar.setOnClickListener(v -> stopSelf());
-
         conteudo.addView(linhaBotoes(8, abrir, fechar));
 
-        root.addView(
-                panel,
-                new LinearLayout.LayoutParams(
-                        dp(LARGURA),
-                        LinearLayout.LayoutParams.WRAP_CONTENT
-                )
-        );
+        root.addView(panel, new LinearLayout.LayoutParams(dp(LARGURA),
+                LinearLayout.LayoutParams.WRAP_CONTENT));
 
         lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.WRAP_CONTENT,
                 WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT
-        );
-
+                PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.START;
         lp.x = dp(8);
         lp.y = dp(200);
@@ -432,23 +312,16 @@ public class FloatingMenuService extends Service {
                         toqueY = e.getRawY();
                         moveu = false;
                         return true;
-
                     case MotionEvent.ACTION_MOVE:
                         int dx = (int) (e.getRawX() - toqueX);
                         int dy = (int) (e.getRawY() - toqueY);
-
-                        if (Math.abs(dx) > dp(6)
-                                || Math.abs(dy) > dp(6)) {
-                            moveu = true;
-                        }
-
+                        if (Math.abs(dx) > dp(6) || Math.abs(dy) > dp(6)) moveu = true;
                         if (moveu) {
                             lp.x = inicioX + dx;
                             lp.y = inicioY + dy;
                             wm.updateViewLayout(root, lp);
                         }
                         return true;
-
                     case MotionEvent.ACTION_UP:
                         if (!moveu) {
                             if (panel.getVisibility() == View.VISIBLE) {
@@ -459,10 +332,7 @@ public class FloatingMenuService extends Service {
                                 panel.setAlpha(0f);
                                 panel.setVisibility(View.VISIBLE);
                                 reajustar();
-                                panel.animate()
-                                        .alpha(1f)
-                                        .setDuration(160)
-                                        .start();
+                                panel.animate().alpha(1f).setDuration(160).start();
                             }
                         }
                         return true;
@@ -480,7 +350,6 @@ public class FloatingMenuService extends Service {
             pulso.cancel();
             pulso = null;
         }
-
         if (root != null) {
             try {
                 wm.removeView(root);
@@ -488,7 +357,6 @@ public class FloatingMenuService extends Service {
             }
             root = null;
         }
-
         super.onDestroy();
     }
 
@@ -496,5 +364,5 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-                    }
-    
+    }
+            
