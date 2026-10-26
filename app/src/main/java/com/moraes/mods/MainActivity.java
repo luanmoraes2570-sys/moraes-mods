@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     static final String API = "https://moraes-keys.luanmoraes2570.workers.dev";
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
+    static final String LOJA_OFICIAL_URL = "https://minhaloja-5hj6iftp.manus.space";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
     static final String VERSAO = "2.0";
     // ======================
