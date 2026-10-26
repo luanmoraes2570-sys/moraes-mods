@@ -138,7 +138,7 @@ public class FloatingMenuService extends Service {
         return r;
     }
 
-    // titulo que abre e fecha um grupo de opcoes (so visual)
+    // titulo que abre e fecha um grupo de opcoes ( TESTE)
     void grupo(final String titulo, String... opcoes) {
         final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT, true);
         cab.setLetterSpacing(0.06f);
@@ -232,7 +232,7 @@ public class FloatingMenuService extends Service {
         titulo.setLetterSpacing(0.15f);
         conteudo.addView(titulo);
 
-        TextView faixa = texto("MODO DEMONSTRAÇÃO", 10, SUB, true);
+        TextView faixa = texto("ALGUMA FUNÇÃO ESTA EM TESTE!", 10, SUB, true);
         faixa.setLetterSpacing(0.15f);
         faixa.setPadding(dp(10), dp(3), dp(10), dp(3));
         faixa.setBackground(box(0x22B46BFF, 0x55B46BFF, dp(10)));
