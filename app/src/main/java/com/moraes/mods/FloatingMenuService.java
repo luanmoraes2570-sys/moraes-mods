@@ -13,7 +13,6 @@ import android.content.res.ColorStateList;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
-import android.net.Uri;
 import android.os.IBinder;
 import android.view.Gravity;
 import android.view.MotionEvent;
@@ -218,20 +217,6 @@ public class FloatingMenuService extends Service {
         conteudo.addView(corpo);
     }
 
-    void abrirLink(String url) {
-        if (url == null || url.isEmpty()) {
-            Toast.makeText(this, "Link ainda não configurado", Toast.LENGTH_SHORT).show();
-            return;
-        }
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-        } catch (Exception e) {
-            Toast.makeText(this, "Não foi possível abrir o link", Toast.LENGTH_SHORT).show();
-        }
-    }
-
     void atualizarInfo() {
         SharedPreferences sp = getSharedPreferences("k", MODE_PRIVATE);
         infoVendedor.setText("Vendedor: " + sp.getString("seller", "-"));
@@ -287,7 +272,7 @@ public class FloatingMenuService extends Service {
         titulo.setLetterSpacing(0.15f);
         conteudo.addView(titulo);
 
-        TextView faixa = texto("MODO MENU", 10, SUB, true);
+        TextView faixa = texto("MOD MENU", 10, SUB, true);
         faixa.setLetterSpacing(0.15f);
         faixa.setPadding(dp(10), dp(3), dp(10), dp(3));
         faixa.setBackground(box(0x22B46BFF, 0x55B46BFF, dp(10)));
@@ -309,7 +294,7 @@ public class FloatingMenuService extends Service {
         grupo("\u25C9 VISUAL / ESP", "Linha nos jogadores", "Caixa nos jogadores",
                 "Esqueleto dos players", "Campo de visão do Aimbot");
 
-        TextView aviso = texto("Demonstração visual:essa função esta em teste!.", 11, SUB, false);
+        TextView aviso = texto("Demonstração visual: Funções teste.", 11, SUB, false);
         aviso.setPadding(dp(4), dp(10), 0, dp(2));
         conteudo.addView(aviso);
 
@@ -321,23 +306,9 @@ public class FloatingMenuService extends Service {
         });
         conteudo.addView(tela);
 
-        Button discord = botao("\uD83D\uDCAC Discord");
-        discord.setOnClickListener(v -> abrirLink(MainActivity.DISCORD_URL));
-        Button discord2 = botao("\uD83D\uDCAC Discord 2");
-        discord2.setOnClickListener(v -> abrirLink(MainActivity.DISCORD_URL2));
-        Button youtube = botao("\u25B6 YouTube");
-        youtube.setOnClickListener(v -> abrirLink(MainActivity.YOUTUBE_URL));
-        conteudo.addView(linhaBotoes(10, discord, discord2, youtube));
-
-        Button abrir = botao("Abrir app");
-        abrir.setOnClickListener(v -> {
-            Intent i = new Intent(this, MainActivity.class);
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(i);
-        });
         Button fechar = botao("Fechar menu");
         fechar.setOnClickListener(v -> stopSelf());
-        conteudo.addView(linhaBotoes(8, abrir, fechar));
+        conteudo.addView(linhaBotoes(12, fechar));
 
         root.addView(panel, new LinearLayout.LayoutParams(dp(LARGURA),
                 LinearLayout.LayoutParams.WRAP_CONTENT));

@@ -52,6 +52,7 @@ public class MainActivity extends Activity {
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
+    static final String LOJA_URL = "https://minhaloja-5hj6iftp.manus.space/";
     static final String VERSAO = "2.0";
     // ======================
 
@@ -551,7 +552,8 @@ public class MainActivity extends Activity {
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
                 btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
         l.addView(linha(10,
-                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
+                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2)),
+                btn("\u2726 LOJA", false, v -> abrirLink(CLAUDE_URL))));
 
         tela(l);
     }
@@ -649,7 +651,8 @@ public class MainActivity extends Activity {
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
                 btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
         l.addView(linha(10,
-                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
+                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2)),
+                btn("\u2726 LOJA", false, v -> abrirLink(CLAUDE_URL))));
 
         l.addView(linha(10, btn("SAIR", false, v -> sair())));
 
