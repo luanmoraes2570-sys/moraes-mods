@@ -47,6 +47,7 @@ public class FloatingMenuService extends Service {
     WindowManager.LayoutParams lp;
     TextView infoVendedor;
     TextView infoDias;
+    TextView statusBarra;
     ObjectAnimator pulso;
 
     int dp(int v) {
@@ -96,22 +97,14 @@ public class FloatingMenuService extends Service {
     }
 
     void avisarStatus(String nome, boolean ligado) {
-        TextView msg = new TextView(this);
-        msg.setText((ligado ? "\u2714  " : "\u2716  ") + nome + (ligado ? " : ATIVADO" : " : DESATIVADO"));
-        msg.setTextColor(ligado ? ACCENT2 : SUB);
-        msg.setTextSize(12);
-        msg.setTypeface(Typeface.DEFAULT_BOLD);
-        msg.setPadding(dp(16), dp(10), dp(16), dp(10));
-        msg.setBackground(box(FUNDO, ligado ? ACCENT : 0x66708099, dp(14)));
-        msg.setAlpha(0f);
-        msg.setTranslationY(dp(12));
-
-        Toast t = new Toast(this);
-        t.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, dp(48));
-        t.setDuration(Toast.LENGTH_SHORT);
-        t.setView(msg);
-        msg.animate().alpha(1f).translationY(0f).setDuration(180).start();
-        t.show();
+        if (statusBarra == null) return;
+        statusBarra.setText((ligado ? "\u2714  " : "\u2716  ") + nome + (ligado ? " : ATIVADO" : " : DESATIVADO"));
+        statusBarra.setTextColor(ligado ? ACCENT2 : SUB);
+        statusBarra.setBackground(box(ligado ? 0x220099FF : 0x22708099, ligado ? ACCENT : 0x55708099, dp(10)));
+        statusBarra.setVisibility(View.VISIBLE);
+        statusBarra.setAlpha(0f);
+        statusBarra.animate().alpha(1f).setDuration(180).start();
+        reajustar();
     }
 
     Switch opcao(String nome) {
@@ -126,7 +119,6 @@ public class FloatingMenuService extends Service {
         sw.setOnCheckedChangeListener((btn, ligado) -> avisarStatus(nome, ligado));
         return sw;
     }
-    
 
     LinearLayout opcaoNivel(String nome) {
         LinearLayout bloco = new LinearLayout(this);
@@ -170,15 +162,15 @@ public class FloatingMenuService extends Service {
 
         Switch sw = opcao(nome);
         sw.setOnCheckedChangeListener((btn, ligado) -> {
+            avisarStatus(nome, ligado);
             extra.setVisibility(ligado ? View.VISIBLE : View.GONE);
             reajustar();
         });
         bloco.addView(sw);
         bloco.addView(extra);
         return bloco;
-    }
-
-    Button botao(String t) {
+            }
+         Button botao(String t) {
         Button b = new Button(this);
         b.setText(t);
         b.setAllCaps(true);
@@ -234,8 +226,9 @@ public class FloatingMenuService extends Service {
         });
         conteudo.addView(cab, pc);
         conteudo.addView(corpo);
-            }
-        void atualizarInfo() {
+    }
+
+    void atualizarInfo() {
         SharedPreferences sp = getSharedPreferences("k", MODE_PRIVATE);
         infoVendedor.setText("Vendedor: " + sp.getString("seller", "-"));
         String dias = "-";
@@ -304,6 +297,14 @@ public class FloatingMenuService extends Service {
         conteudo.addView(infoVendedor);
         conteudo.addView(infoDias);
 
+        statusBarra = texto("", 11, ACCENT2, true);
+        statusBarra.setPadding(dp(10), dp(7), dp(10), dp(7));
+        statusBarra.setVisibility(View.GONE);
+        LinearLayout.LayoutParams ps = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ps.topMargin = dp(8);
+        conteudo.addView(statusBarra, ps);
+
         grupo("\u25C8 FARMS AUTOMÁTICOS", "Farm Mina", "Farm Fazenda", "Farm iFood#");
         grupo("\u2699 AJUSTES DE FARM", "Corrida automática", "Remover colisão");
         grupo("\u25A3 FARMS SEMI-AUTOMATICO", "Farm caminhão", "Farm lixeiro");
@@ -317,6 +318,7 @@ public class FloatingMenuService extends Service {
 
         Switch tela = opcao("Manter tela ligada");
         tela.setOnCheckedChangeListener((btn, ligado) -> {
+            avisarStatus("Manter tela ligada", ligado);
             if (ligado) lp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             else lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
             wm.updateViewLayout(root, lp);
@@ -407,4 +409,6 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-}
+            }
+                      
+            
