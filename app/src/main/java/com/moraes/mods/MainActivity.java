@@ -552,8 +552,7 @@ public class MainActivity extends Activity {
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
                 btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
         l.addView(linha(10,
-                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2)),
-                btn("\u2726 LOJA", false, v -> abrirLink(CLAUDE_URL))));
+                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
 
         tela(l);
     }
@@ -651,8 +650,7 @@ public class MainActivity extends Activity {
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
                 btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
         l.addView(linha(10,
-                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2)),
-                btn("\u2726 LOJA", false, v -> abrirLink(CLAUDE_URL))));
+                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
 
         l.addView(linha(10, btn("SAIR", false, v -> sair())));
 
