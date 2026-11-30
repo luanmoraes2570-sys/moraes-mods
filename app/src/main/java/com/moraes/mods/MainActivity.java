@@ -54,6 +54,8 @@ public class MainActivity extends Activity {
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
     static final String LOJA_URL = "https://minhaloja-5hj6iftp.manus.space/";
     static final String VERSAO = "2.0";
+    static final String UPDATE_URL = "https://githubusercontent.com";
+    
     // ======================
 
        static final int ACCENT = 0xFF0099FF;
@@ -379,6 +381,122 @@ public class MainActivity extends Activity {
     }
 
     // ---------- ciclo de vida ----------
+    String novaVersao = null;
+    String linkUpdate = null;
+    String novidadesUpdate = null;
+
+    void checarUpdate(Runnable depois) {
+        new Thread(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(UPDATE_URL + "?t=" + System.currentTimeMillis()).openConnection();
+                c.setConnectTimeout(6000);
+                c.setReadTimeout(6000);
+                InputStream in = c.getInputStream();
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[2048];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                JSONObject j = new JSONObject(out.toString("UTF-8"));
+                String v = j.optString("versao", "").trim();
+                String l = j.optString("link", "").trim();
+                if (!v.isEmpty() && !v.equals(VERSAO) && !l.isEmpty()) {
+                    novaVersao = v;
+                    linkUpdate = l;
+                    novidadesUpdate = j.optString("novidades", "Nova versão disponível!");
+                }
+            } catch (Exception ignored) {
+            }
+            runOnUiThread(depois);
+        }).start();
+    }
+
+    void mostrarAtualizacao() {
+        pararFlutuar();
+        jogoValor = null;
+        LinearLayout l = coluna();
+
+        l.addView(logoBrilho(110));
+
+        TextView t = txt("ATUALIZAÇÃO DISPONÍVEL", 22, ACCENT2, true);
+        t.setGravity(Gravity.CENTER);
+        t.setLetterSpacing(0.12f);
+        gradiente(t);
+        l.addView(t);
+
+        TextView sub = txt("VERSÃO " + VERSAO + "  \u2794  " + novaVersao, 13, SUB, true);
+        sub.setGravity(Gravity.CENTER);
+        sub.setPadding(0, dp(8), 0, dp(20));
+        l.addView(sub);
+
+        LinearLayout c = card();
+        c.addView(item("O QUE MUDOU", novidadesUpdate));
+        l.addView(c, mw(0));
+
+        final TextView status = txt("", 13, ACCENT2, true);
+        status.setGravity(Gravity.CENTER);
+        l.addView(status, mw(14));
+
+        final Button[] bAtualizar = new Button[1];
+        bAtualizar[0] = btn("ATUALIZAR AGORA", true, v -> {
+            bAtualizar[0].setEnabled(false);
+            status.setText("Iniciando download...");
+            baixarEInstalar(linkUpdate, status, bAtualizar[0]);
+        });
+        l.addView(linha(14, bAtualizar[0]));
+
+        tela(l);
+    }
+
+    void baixarEInstalar(final String urlApk, final TextView status, final Button botao) {
+        new Thread(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(urlApk).openConnection();
+                c.setInstanceFollowRedirects(true);
+                c.setConnectTimeout(15000);
+                c.setReadTimeout(30000);
+                int total = c.getContentLength();
+                InputStream in = c.getInputStream();
+                java.io.File outFile = new java.io.File(getCacheDir(), "update.apk");
+                java.io.FileOutputStream out = new java.io.FileOutputStream(outFile);
+                byte[] buf = new byte[4096];
+                int n;
+                long baixado = 0;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    baixado += n;
+                    final int pct = total > 0 ? (int) ((baixado * 100L) / total) : -1;
+                    runOnUiThread(() -> status.setText(pct >= 0
+                            ? "Baixando atualização: " + pct + "%"
+                            : "Baixando atualização..."));
+                }
+                out.flush();
+                out.close();
+                in.close();
+
+                runOnUiThread(() -> {
+                    status.setText("Abrindo instalador...");
+                    botao.setEnabled(true);
+                    try {
+                        Uri uri = Uri.parse("content://" + getPackageName() + ".apkprovider/update.apk");
+                        Intent i = new Intent(Intent.ACTION_VIEW);
+                        i.setDataAndType(uri, "application/vnd.android.package-archive");
+                        i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                        startActivity(i);
+                    } catch (Exception e) {
+                        status.setText("Erro ao abrir instalador. Abrindo link...");
+                        abrirLink(urlApk);
+                    }
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> {
+                    status.setText("Falha ao baixar. Tentando pelo navegador...");
+                    botao.setEnabled(true);
+                    abrirLink(urlApk);
+                });
+            }
+        }).start();
+    }
+
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -388,15 +506,26 @@ public class MainActivity extends Activity {
 
         mostrarAbertura();
 
-        salvaChave = sp.getString("key", null);
-        if (salvaChave != null) {
-            verificandoSalva = true;
-            verificar(salvaChave, r -> {
-                resultadoSalva = r;
+        verificandoSalva = true;
+        checarUpdate(() -> {
+            if (novaVersao != null) {
                 verificandoSalva = false;
                 avancar();
-            });
-        }
+                return;
+            }
+            salvaChave = sp.getString("key", null);
+            if (salvaChave != null) {
+                verificar(salvaChave, r -> {
+                    resultadoSalva = r;
+                    verificandoSalva = false;
+                    avancar();
+                });
+            } else {
+                verificandoSalva = false;
+                avancar();
+            }
+        });
+
         new Handler(Looper.getMainLooper()).postDelayed(() -> {
             tempoOk = true;
             avancar();
@@ -406,6 +535,10 @@ public class MainActivity extends Activity {
     void avancar() {
         if (jaAvancou || !tempoOk || verificandoSalva || isFinishing()) return;
         jaAvancou = true;
+        if (novaVersao != null) {
+            mostrarAtualizacao();
+            return;
+        }
         if (salvaChave == null) {
             mostrarLogin(null);
             return;
@@ -431,6 +564,7 @@ public class MainActivity extends Activity {
         sp.edit().remove("key").remove("seller").remove("exp").apply();
         mostrarLogin(msgErro(erro));
     }
+    
 
     @Override
     protected void onResume() {
