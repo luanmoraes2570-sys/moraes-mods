@@ -95,6 +95,25 @@ public class FloatingMenuService extends Service {
         return x;
     }
 
+    void avisarStatus(String nome, boolean ligado) {
+        TextView msg = new TextView(this);
+        msg.setText((ligado ? "\u2714  " : "\u2716  ") + nome + (ligado ? " : ATIVADO" : " : DESATIVADO"));
+        msg.setTextColor(ligado ? ACCENT2 : SUB);
+        msg.setTextSize(12);
+        msg.setTypeface(Typeface.DEFAULT_BOLD);
+        msg.setPadding(dp(16), dp(10), dp(16), dp(10));
+        msg.setBackground(box(FUNDO, ligado ? ACCENT : 0x66708099, dp(14)));
+        msg.setAlpha(0f);
+        msg.setTranslationY(dp(12));
+
+        Toast t = new Toast(this);
+        t.setGravity(Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL, 0, dp(48));
+        t.setDuration(Toast.LENGTH_SHORT);
+        t.setView(msg);
+        msg.animate().alpha(1f).translationY(0f).setDuration(180).start();
+        t.show();
+    }
+
     Switch opcao(String nome) {
         Switch sw = new Switch(this);
         sw.setText(nome);
@@ -104,8 +123,10 @@ public class FloatingMenuService extends Service {
         int[][] estados = {{android.R.attr.state_checked}, {}};
         sw.setThumbTintList(new ColorStateList(estados, new int[]{ACCENT2, 0xFF708099}));
         sw.setTrackTintList(new ColorStateList(estados, new int[]{0x660099FF, 0x44708099}));
+        sw.setOnCheckedChangeListener((btn, ligado) -> avisarStatus(nome, ligado));
         return sw;
     }
+    
 
     LinearLayout opcaoNivel(String nome) {
         LinearLayout bloco = new LinearLayout(this);
