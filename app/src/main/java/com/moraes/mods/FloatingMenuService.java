@@ -213,9 +213,8 @@ public class FloatingMenuService extends Service {
         });
         conteudo.addView(cab, pc);
         conteudo.addView(corpo);
-    }
-
-    void atualizarInfo() {
+            }
+        void atualizarInfo() {
         SharedPreferences sp = getSharedPreferences("k", MODE_PRIVATE);
         infoVendedor.setText("Vendedor: " + sp.getString("seller", "-"));
         String dias = "-";
@@ -265,4 +264,126 @@ public class FloatingMenuService extends Service {
         panel.addView(conteudo);
         panel.setVisibility(View.GONE);
 
-            
+        TextView titulo = texto("MORAES MODS", 17, ACCENT, true);
+        titulo.setLetterSpacing(0.15f);
+        conteudo.addView(titulo);
+
+        TextView faixa = texto("MOD MENU", 10, ACCENT2, true);
+        faixa.setLetterSpacing(0.15f);
+        faixa.setPadding(dp(10), dp(3), dp(10), dp(3));
+        faixa.setBackground(box(0x220099FF, 0x660099FF, dp(10)));
+        LinearLayout.LayoutParams pf = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        pf.topMargin = dp(6);
+        conteudo.addView(faixa, pf);
+
+        infoVendedor = texto("", 13, SUB, false);
+        infoDias = texto("", 13, SUB, false);
+        infoVendedor.setPadding(0, dp(10), 0, 0);
+        conteudo.addView(infoVendedor);
+        conteudo.addView(infoDias);
+
+        grupo("\u25C8 FARMS AUTOMÁTICOS", "Farm Mina", "Farm Fazenda", "Farm iFood#");
+        grupo("\u2699 AJUSTES DE FARM", "Corrida automática", "Remover colisão");
+        grupo("\u25A3 FARMS SEMI-AUTOMATICO", "Farm caminhão", "Farm lixeiro");
+        grupo("\u25C9 COMBATE / PLAYER", "Aimbot (mira automática)", "NoClip", "Speed");
+        grupo("\u25C9 VISUAL / ESP", "Linha nos jogadores", "Caixa nos jogadores",
+                "Esqueleto dos players", "Campo de visão do Aimbot");
+
+        TextView aviso = texto("Demonstração visual: Funções teste.", 11, SUB, false);
+        aviso.setPadding(dp(4), dp(10), 0, dp(2));
+        conteudo.addView(aviso);
+
+        Switch tela = opcao("Manter tela ligada");
+        tela.setOnCheckedChangeListener((btn, ligado) -> {
+            if (ligado) lp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+            else lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
+            wm.updateViewLayout(root, lp);
+        });
+        conteudo.addView(tela);
+
+        Button fechar = botao("Fechar menu");
+        fechar.setOnClickListener(v -> stopSelf());
+        conteudo.addView(linhaBotoes(12, fechar));
+
+        root.addView(panel, new LinearLayout.LayoutParams(dp(LARGURA),
+                LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        lp = new WindowManager.LayoutParams(
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.WRAP_CONTENT,
+                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
+                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
+                PixelFormat.TRANSLUCENT);
+        lp.gravity = Gravity.TOP | Gravity.START;
+        lp.x = dp(8);
+        lp.y = dp(200);
+
+        bolinha.setOnTouchListener(new View.OnTouchListener() {
+            int inicioX, inicioY;
+            float toqueX, toqueY;
+            boolean moveu;
+
+            @Override
+            public boolean onTouch(View v, MotionEvent e) {
+                switch (e.getAction()) {
+                    case MotionEvent.ACTION_DOWN:
+                        inicioX = lp.x;
+                        inicioY = lp.y;
+                        toqueX = e.getRawX();
+                        toqueY = e.getRawY();
+                        moveu = false;
+                        return true;
+                    case MotionEvent.ACTION_MOVE:
+                        int dx = (int) (e.getRawX() - toqueX);
+                        int dy = (int) (e.getRawY() - toqueY);
+                        if (Math.abs(dx) > dp(6) || Math.abs(dy) > dp(6)) moveu = true;
+                        if (moveu) {
+                            lp.x = inicioX + dx;
+                            lp.y = inicioY + dy;
+                            wm.updateViewLayout(root, lp);
+                        }
+                        return true;
+                    case MotionEvent.ACTION_UP:
+                        if (!moveu) {
+                            if (panel.getVisibility() == View.VISIBLE) {
+                                panel.setVisibility(View.GONE);
+                                wm.updateViewLayout(root, lp);
+                            } else {
+                                atualizarInfo();
+                                panel.setAlpha(0f);
+                                panel.setVisibility(View.VISIBLE);
+                                reajustar();
+                                panel.animate().alpha(1f).setDuration(160).start();
+                            }
+                        }
+                        return true;
+                }
+                return false;
+            }
+        });
+
+        wm.addView(root, lp);
+    }
+
+    @Override
+    public void onDestroy() {
+        if (pulso != null) {
+            pulso.cancel();
+            pulso = null;
+        }
+        if (root != null) {
+            try {
+                wm.removeView(root);
+            } catch (Exception ignored) {
+            }
+            root = null;
+        }
+        super.onDestroy();
+    }
+
+    @Override
+    public IBinder onBind(Intent intent) {
+        return null;
+    }
+}
