@@ -56,15 +56,16 @@ public class MainActivity extends Activity {
     static final String VERSAO = "2.0";
     // ======================
 
-    static final int ACCENT = 0xFFB46BFF;
-    static final int ACCENT2 = 0xFFE06BFF;
-    static final int BG0 = 0xFF000000;
-    static final int BG1 = 0xFF0B0615;
-    static final int BG2 = 0xFF1A0B2E;
-    static final int CARD = 0xFF120B1F;
+       static final int ACCENT = 0xFF0099FF;
+    static final int ACCENT2 = 0xFF00E5FF;
+    static final int BG0 = 0xFF02040A;
+    static final int BG1 = 0xFF050C1C;
+    static final int BG2 = 0xFF0A1936;
+    static final int CARD = 0xFF0A1429;
     static final int TXT = 0xFFFFFFFF;
-    static final int SUB = 0xFFA9A1B8;
-    static final int OK = 0xFF4ADE80;
+    static final int SUB = 0xFF94A8C4;
+    static final int OK = 0xFF00E676;
+    
 
     SharedPreferences sp;
     String chave = "";
@@ -142,7 +143,7 @@ public class MainActivity extends Activity {
         b.setStateListAnimator(null);
         if (cheio) {
             GradientDrawable g = new GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
-                    new int[]{0xFF8E4DFF, ACCENT2});
+                    new int[]{0xFF0066FF, ACCENT2});
             g.setCornerRadius(dp(16));
             b.setBackground(g);
         } else {
