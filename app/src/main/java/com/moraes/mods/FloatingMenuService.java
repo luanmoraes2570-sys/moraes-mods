@@ -107,7 +107,6 @@ public class FloatingMenuService extends Service {
         return sw;
     }
 
-    // opcao com barra de nivel de 1 a 5 (so visual): aparece quando o interruptor liga
     LinearLayout opcaoNivel(String nome) {
         LinearLayout bloco = new LinearLayout(this);
         bloco.setOrientation(LinearLayout.VERTICAL);
@@ -189,7 +188,6 @@ public class FloatingMenuService extends Service {
         return r;
     }
 
-    // titulo que abre e fecha um grupo de opcoes (so visual)
     void grupo(final String titulo, String... opcoes) {
         final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT2, true);
         cab.setLetterSpacing(0.06f);
@@ -229,7 +227,6 @@ public class FloatingMenuService extends Service {
         infoDias.setText("Dias restantes: " + dias);
     }
 
-    // mede o painel, limita a 70% da tela e mantem tudo dentro da tela
     void reajustar() {
         int largura = getResources().getDisplayMetrics().widthPixels;
         int altura = getResources().getDisplayMetrics().heightPixels;
@@ -263,4 +260,9 @@ public class FloatingMenuService extends Service {
         conteudo.setOrientation(LinearLayout.VERTICAL);
         conteudo.setPadding(dp(14), dp(14), dp(14), dp(14));
 
-        
+        panel = new ScrollView(this);
+        panel.setBackground(box(FUNDO, ACCENT, dp(20)));
+        panel.addView(conteudo);
+        panel.setVisibility(View.GONE);
+
+            
