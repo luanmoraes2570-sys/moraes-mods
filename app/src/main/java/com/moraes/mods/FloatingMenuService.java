@@ -32,12 +32,12 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 public class FloatingMenuService extends Service {
-    static final int ACCENT = 0xFFB46BFF;
-    static final int ACCENT2 = 0xFFE06BFF;
-    static final int FUNDO = 0xF2060310;
-    static final int CARD = 0xFF140E22;
+    static final int ACCENT = 0xFF0099FF;
+    static final int ACCENT2 = 0xFF00E5FF;
+    static final int FUNDO = 0xF5030712;
+    static final int CARD = 0xFF0A1429;
     static final int TXT = 0xFFFFFFFF;
-    static final int SUB = 0xFFA9A1B8;
+    static final int SUB = 0xFF94A8C4;
     static final int LARGURA = 270;
 
     WindowManager wm;
@@ -102,8 +102,8 @@ public class FloatingMenuService extends Service {
         sw.setTextSize(14);
         sw.setPadding(dp(6), dp(8), dp(4), dp(8));
         int[][] estados = {{android.R.attr.state_checked}, {}};
-        sw.setThumbTintList(new ColorStateList(estados, new int[]{ACCENT, 0xFF888888}));
-        sw.setTrackTintList(new ColorStateList(estados, new int[]{0x66B46BFF, 0x44888888}));
+        sw.setThumbTintList(new ColorStateList(estados, new int[]{ACCENT2, 0xFF708099}));
+        sw.setTrackTintList(new ColorStateList(estados, new int[]{0x660099FF, 0x44708099}));
         return sw;
     }
 
@@ -117,7 +117,7 @@ public class FloatingMenuService extends Service {
         extra.setPadding(dp(6), 0, dp(6), dp(6));
         extra.setVisibility(View.GONE);
 
-        final TextView nivel = texto("Nível: 3 / 5", 12, ACCENT, true);
+        final TextView nivel = texto("Nível: 3 / 5", 12, ACCENT2, true);
         extra.addView(nivel);
 
         SeekBar barra = new SeekBar(this);
@@ -125,7 +125,7 @@ public class FloatingMenuService extends Service {
         barra.setProgress(2);
         barra.setProgressTintList(ColorStateList.valueOf(ACCENT));
         barra.setThumbTintList(ColorStateList.valueOf(ACCENT2));
-        barra.setProgressBackgroundTintList(ColorStateList.valueOf(0x55888888));
+        barra.setProgressBackgroundTintList(ColorStateList.valueOf(0x55708099));
         barra.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int p, boolean doUsuario) {
@@ -169,7 +169,7 @@ public class FloatingMenuService extends Service {
         b.setMinimumHeight(dp(42));
         b.setStateListAnimator(null);
         b.setPadding(dp(4), 0, dp(4), 0);
-        b.setBackground(box(CARD, 0x99B46BFF, dp(12)));
+        b.setBackground(box(CARD, 0x990099FF, dp(12)));
         return b;
     }
 
@@ -191,10 +191,10 @@ public class FloatingMenuService extends Service {
 
     // titulo que abre e fecha um grupo de opcoes (so visual)
     void grupo(final String titulo, String... opcoes) {
-        final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT, true);
+        final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT2, true);
         cab.setLetterSpacing(0.06f);
         cab.setPadding(dp(12), dp(11), dp(12), dp(11));
-        cab.setBackground(box(CARD, 0x44B46BFF, dp(12)));
+        cab.setBackground(box(CARD, 0x660099FF, dp(12)));
         LinearLayout.LayoutParams pc = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         pc.topMargin = dp(8);
@@ -263,131 +263,4 @@ public class FloatingMenuService extends Service {
         conteudo.setOrientation(LinearLayout.VERTICAL);
         conteudo.setPadding(dp(14), dp(14), dp(14), dp(14));
 
-        panel = new ScrollView(this);
-        panel.setBackground(box(FUNDO, ACCENT, dp(20)));
-        panel.addView(conteudo);
-        panel.setVisibility(View.GONE);
-
-        TextView titulo = texto("MORAES MODS", 17, ACCENT, true);
-        titulo.setLetterSpacing(0.15f);
-        conteudo.addView(titulo);
-
-        TextView faixa = texto("MOD MENU", 10, SUB, true);
-        faixa.setLetterSpacing(0.15f);
-        faixa.setPadding(dp(10), dp(3), dp(10), dp(3));
-        faixa.setBackground(box(0x22B46BFF, 0x55B46BFF, dp(10)));
-        LinearLayout.LayoutParams pf = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        pf.topMargin = dp(6);
-        conteudo.addView(faixa, pf);
-
-        infoVendedor = texto("", 13, SUB, false);
-        infoDias = texto("", 13, SUB, false);
-        infoVendedor.setPadding(0, dp(10), 0, 0);
-        conteudo.addView(infoVendedor);
-        conteudo.addView(infoDias);
-
-        grupo("\u25C8 FARMS AUTOMÁTICOS", "Farm Mina", "Farm Fazenda", "Farm iFood#");
-        grupo("\u2699 AJUSTES DE FARM", "Corrida automática", "Remover colisão");
-        grupo("\u25A3 FARMS SEMI-AUTOMATICO", "Farm caminhão", "Farm lixeiro");
-        grupo("\u25C9 COMBATE / PLAYER", "Aimbot (mira automática)", "NoClip", "Speed");
-        grupo("\u25C9 VISUAL / ESP", "Linha nos jogadores", "Caixa nos jogadores",
-                "Esqueleto dos players", "Campo de visão do Aimbot");
-
-        TextView aviso = texto("Demonstração visual: Funções teste.", 11, SUB, false);
-        aviso.setPadding(dp(4), dp(10), 0, dp(2));
-        conteudo.addView(aviso);
-
-        Switch tela = opcao("Manter tela ligada");
-        tela.setOnCheckedChangeListener((btn, ligado) -> {
-            if (ligado) lp.flags |= WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
-            else lp.flags &= ~WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON;
-            wm.updateViewLayout(root, lp);
-        });
-        conteudo.addView(tela);
-
-        Button fechar = botao("Fechar menu");
-        fechar.setOnClickListener(v -> stopSelf());
-        conteudo.addView(linhaBotoes(12, fechar));
-
-        root.addView(panel, new LinearLayout.LayoutParams(dp(LARGURA),
-                LinearLayout.LayoutParams.WRAP_CONTENT));
-
-        lp = new WindowManager.LayoutParams(
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.WRAP_CONTENT,
-                WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY,
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
-                PixelFormat.TRANSLUCENT);
-        lp.gravity = Gravity.TOP | Gravity.START;
-        lp.x = dp(8);
-        lp.y = dp(200);
-
-        bolinha.setOnTouchListener(new View.OnTouchListener() {
-            int inicioX, inicioY;
-            float toqueX, toqueY;
-            boolean moveu;
-
-            @Override
-            public boolean onTouch(View v, MotionEvent e) {
-                switch (e.getAction()) {
-                    case MotionEvent.ACTION_DOWN:
-                        inicioX = lp.x;
-                        inicioY = lp.y;
-                        toqueX = e.getRawX();
-                        toqueY = e.getRawY();
-                        moveu = false;
-                        return true;
-                    case MotionEvent.ACTION_MOVE:
-                        int dx = (int) (e.getRawX() - toqueX);
-                        int dy = (int) (e.getRawY() - toqueY);
-                        if (Math.abs(dx) > dp(6) || Math.abs(dy) > dp(6)) moveu = true;
-                        if (moveu) {
-                            lp.x = inicioX + dx;
-                            lp.y = inicioY + dy;
-                            wm.updateViewLayout(root, lp);
-                        }
-                        return true;
-                    case MotionEvent.ACTION_UP:
-                        if (!moveu) {
-                            if (panel.getVisibility() == View.VISIBLE) {
-                                panel.setVisibility(View.GONE);
-                                wm.updateViewLayout(root, lp);
-                            } else {
-                                atualizarInfo();
-                                panel.setAlpha(0f);
-                                panel.setVisibility(View.VISIBLE);
-                                reajustar();
-                                panel.animate().alpha(1f).setDuration(160).start();
-                            }
-                        }
-                        return true;
-                }
-                return false;
-            }
-        });
-
-        wm.addView(root, lp);
-    }
-
-    @Override
-    public void onDestroy() {
-        if (pulso != null) {
-            pulso.cancel();
-            pulso = null;
-        }
-        if (root != null) {
-            try {
-                wm.removeView(root);
-            } catch (Exception ignored) {
-            }
-            root = null;
-        }
-        super.onDestroy();
-    }
-
-    @Override
-    public IBinder onBind(Intent intent) {
-        return null;
-    }
-}
+        
