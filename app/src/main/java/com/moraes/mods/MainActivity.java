@@ -479,11 +479,13 @@ public class MainActivity extends Activity {
                 while ((n = in.read(buf)) > 0) {
                     out.write(buf, 0, n);
                     baixado += n;
-                    final int pct = total > 0 ? (int) ((baixado * 100L) / total) : -1;
+                                        final int pct = total > 0 ? (int) ((baixado * 100L) / total) : -1;
+                    final long kb = baixado / 1024;
                     runOnUiThread(() -> status.setText(pct >= 0
                             ? "Baixando atualização: " + pct + "%"
-                            : "Baixando atualização: " + (baixado / 1024) + " KB"));
+                            : "Baixando atualização: " + kb + " KB"));
                 }
+                    
                 out.flush();
                 out.close();
                 in.close();
