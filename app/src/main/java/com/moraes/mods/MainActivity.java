@@ -450,13 +450,25 @@ public class MainActivity extends Activity {
         tela(l);
     }
 
-    void baixarEInstalar(final String urlApk, final TextView status, final Button botao) {
+      void baixarEInstalar(final String urlApk, final TextView status, final Button botao) {
         new Thread(() -> {
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(urlApk).openConnection();
-                c.setInstanceFollowRedirects(true);
-                c.setConnectTimeout(15000);
-                c.setReadTimeout(30000);
+                String atual = urlApk;
+                HttpURLConnection c = null;
+                for (int redir = 0; redir < 6; redir++) {
+                    c = (HttpURLConnection) new URL(atual).openConnection();
+                    c.setInstanceFollowRedirects(false);
+                    c.setConnectTimeout(15000);
+                    c.setReadTimeout(30000);
+                    c.setRequestProperty("User-Agent", "Mozilla/5.0");
+                    int code = c.getResponseCode();
+                    if (code == 301 || code == 302 || code == 303 || code == 307 || code == 308) {
+                        atual = c.getHeaderField("Location");
+                        c.disconnect();
+                        continue;
+                    }
+                    break;
+                }
                 int total = c.getContentLength();
                 InputStream in = c.getInputStream();
                 java.io.File outFile = new java.io.File(getCacheDir(), "update.apk");
@@ -470,11 +482,15 @@ public class MainActivity extends Activity {
                     final int pct = total > 0 ? (int) ((baixado * 100L) / total) : -1;
                     runOnUiThread(() -> status.setText(pct >= 0
                             ? "Baixando atualização: " + pct + "%"
-                            : "Baixando atualização..."));
+                            : "Baixando atualização: " + (baixado / 1024) + " KB"));
                 }
                 out.flush();
                 out.close();
                 in.close();
+
+                if (outFile.length() < 100000) {
+                    throw new Exception("Arquivo incompleto");
+                }
 
                 runOnUiThread(() -> {
                     status.setText("Abrindo instalador...");
@@ -498,7 +514,8 @@ public class MainActivity extends Activity {
                 });
             }
         }).start();
-    }
+      }
+                        
 
     @Override
     protected void onCreate(Bundle b) {
