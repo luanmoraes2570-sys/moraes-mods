@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
     static final String LOJA_URL = "https://minhaloja-5hj6iftp.manus.space/";
-    static final String VERSAO = "2.0";
+    static final String VERSAO = "2.4";
     static final String UPDATE_URL = "https://raw.githubusercontent.com/luanmoraes2570-sys/moraes-updates/main/versao.json";
     
     
@@ -802,6 +802,11 @@ public class MainActivity extends Activity {
             startForegroundService(new Intent(this, FloatingMenuService.class));
             startActivity(i);
         })));
+
+        l.addView(secao("SPOOF DE DISPOSITIVO"));
+        LinearLayout blocoSpoof = card();
+        SpoofUI.montar(this, blocoSpoof, () -> {});
+        l.addView(blocoSpoof, mw(8));
 
         l.addView(linha(14,
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
