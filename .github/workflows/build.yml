@@ -15,12 +15,14 @@ jobs:
         with:
           gradle-version: 8.7
       - name: Build
-        run: |
+                run: |
           set +e
           gradle assembleDebug --console=plain > build.log 2>&1
           code=$?
+          cat build.log
           awk '/\.java:[0-9]+: error:/{ if (msg) print msg; msg=$0; n=0; next } msg && n<3 { msg = msg " | " $0; n++ } END { if (msg) print msg }' build.log | head -10 | while IFS= read -r l; do echo "::error::$l"; done
           exit $code
+          
       - uses: actions/upload-artifact@v4
         with:
           name: MoraesMods-apk
