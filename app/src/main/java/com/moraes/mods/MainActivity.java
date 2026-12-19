@@ -842,26 +842,31 @@ public class MainActivity extends Activity {
         tela(l);
     }
                     void instalarJogoEmbutido() {
-        Toast.makeText(this, "Extraindo jogo...", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, "Preparando jogo interno...", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
-                java.io.File outFile = new java.io.File(getCacheDir(), "update.apk");
-                try (InputStream in = getAssets().open("jogo.apk");
-                     java.io.FileOutputStream out = new java.io.FileOutputStream(outFile)) {
-                    byte[] buf = new byte[8192];
-                    int n;
-                    while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                java.io.File outFile = new java.io.File(getCacheDir(), "jogo.apk");
+                if (!outFile.exists()) {
+                    try (InputStream in = getAssets().open("jogo.apk");
+                         java.io.FileOutputStream out = new java.io.FileOutputStream(outFile)) {
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                }
+                String pkg = getPackageManager().getPackageArchiveInfo(outFile.getAbsolutePath(), 0).packageName;
+                if (!top.niunaijun.blackbox.BlackBoxCore.get().isInstalled(pkg, 0)) {
+                    top.niunaijun.blackbox.BlackBoxCore.get().installPackageAsUser(outFile, 0);
                 }
                 runOnUiThread(() -> {
-                    Intent it = new Intent(Intent.ACTION_VIEW);
-                    it.setDataAndType(Uri.parse("content://" + getPackageName() + ".apkprovider/update.apk"), "application/vnd.android.package-archive");
-                    it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
-                    startActivity(it);
+                    Toast.makeText(this, "Abrindo jogo...", Toast.LENGTH_SHORT).show();
+                    top.niunaijun.blackbox.BlackBoxCore.get().launchApk(pkg, 0);
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> Toast.makeText(this, "Erro: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }).start();
     }
+
 
 }
