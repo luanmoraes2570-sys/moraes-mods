@@ -773,36 +773,17 @@ public class MainActivity extends Activity {
         c2.addView(ij);
         l.addView(c2, mw(8));
 
-        l.addView(linha(22, btn("\u25B6  COMEÇAR JOGO", true, v -> {
-            PackageManager pm = getPackageManager();
-            Intent q = new Intent(Intent.ACTION_MAIN);
-            q.addCategory(Intent.CATEGORY_LAUNCHER);
-            for (ResolveInfo r : pm.queryIntentActivities(q, 0)) {
-                String nome = r.loadLabel(pm).toString();
-                if (nome.toLowerCase().replace(" ", "").contains("riorise")) {
-                    sp.edit().putString("pkg", r.activityInfo.packageName)
-                            .putString("label", nome).apply();
-                    if (jogoValor != null) jogoValor.setText(nome);
-                    break;
-                }
-            }
-            String pkg = sp.getString("pkg", null);
-            Intent i = pkg == null ? null : pm.getLaunchIntentForPackage(pkg);
-                        if (i == null) {
-                instalarJogoEmbutido();
-                return;
-                        }
-            
+                l.addView(linha(22, btn("\u25B6  COMEÇAR JOGO", true, v -> {
             if (!Settings.canDrawOverlays(this)) {
-                Toast.makeText(this, "Ative \"Permitir sobre outros apps\" e toque em COMEÇAR JOGO de novo",
-                        Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Ative \"Permitir sobrepor a outros apps\"", Toast.LENGTH_LONG).show();
                 startActivity(new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:" + getPackageName())));
                 return;
             }
             startForegroundService(new Intent(this, FloatingMenuService.class));
-            startActivity(i);
+            instalarJogoEmbutido();
         })));
+
 
         l.addView(linha(14,
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
