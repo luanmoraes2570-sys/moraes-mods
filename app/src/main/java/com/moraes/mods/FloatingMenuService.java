@@ -305,15 +305,15 @@ public class FloatingMenuService extends Service {
         ps.topMargin = dp(8);
         conteudo.addView(statusBarra, ps);
 
-      //  TextView cabSpoof = texto("\uD83C\uDFAD  SPOOF \u00B7 DISPOSITIVO", 12, ACCENT2, true);
-     //   cabSpoof.setLetterSpacing(0.06f);
-     //   cabSpoof.setPadding(dp(12), dp(11), dp(12), dp(11));
-    //    cabSpoof.setBackground(box(CARD, 0x660099FF, dp(12)));
-    //    LinearLayout.LayoutParams pcs = new LinearLayout.LayoutParams(
-      //          LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-    //    pcs.topMargin = dp(10);
-     //   conteudo.addView(cabSpoof, pcs);
-       // SpoofUI.montar(this, conteudo, this::reajustar);
+        TextView cabSpoof = texto("\uD83C\uDFAD  SPOOF \u00B7 DISPOSITIVO", 12, ACCENT2, true);
+        cabSpoof.setLetterSpacing(0.06f);
+        cabSpoof.setPadding(dp(12), dp(11), dp(12), dp(11));
+        cabSpoof.setBackground(box(CARD, 0x660099FF, dp(12)));
+        LinearLayout.LayoutParams pcs = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        pcs.topMargin = dp(10);
+        conteudo.addView(cabSpoof, pcs);
+        SpoofUI.montar(this, conteudo, this::reajustar);
 
         grupo("\u25C8 FARMS AUTOMÁTICOS", "Farm Mina", "Farm Fazenda", "Farm iFood#");
         grupo("\u2699 AJUSTES DE FARM", "Corrida automática", "Remover colisão");

@@ -803,18 +803,40 @@ public class MainActivity extends Activity {
             startActivity(i);
         })));
 
-        l.addView(secao("SPOOF DE DISPOSITIVO"));
-        LinearLayout blocoSpoof = card();
-        SpoofUI.montar(this, blocoSpoof, () -> {});
-        l.addView(blocoSpoof, mw(8));
-
         l.addView(linha(14,
                 btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
                 btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
         l.addView(linha(10,
-                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2))));
+                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2)),
+                btn("\uD83C\uDFAD SPOOF", true, v -> mostrarSpoof())));
 
         l.addView(linha(10, btn("SAIR", false, v -> sair())));
+
+        tela(l);
+    }
+
+    /** tela do Multi-Profile Spoofer (abre pelo botao SPOOF, do lado do DISCORD) */
+    void mostrarSpoof() {
+        pararFlutuar();
+        mostrar = false;
+        LinearLayout l = coluna();
+
+        l.addView(logoBrilho(64));
+
+        TextView t = txt("MULTI-PROFILE", 26, TXT, true);
+        t.setGravity(Gravity.CENTER);
+        gradiente(t);
+        l.addView(t);
+
+        TextView s = txt("spoofer de dispositivo", 12, SUB, false);
+        s.setGravity(Gravity.CENTER);
+        l.addView(s);
+
+        LinearLayout bloco = card();
+        SpoofUI.montar(this, bloco, () -> { });
+        l.addView(bloco, mw(10));
+
+        l.addView(linha(16, btn("\u2190 VOLTAR", false, v -> mostrarPainel())));
 
         tela(l);
     }
