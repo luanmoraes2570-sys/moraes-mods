@@ -17,8 +17,9 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
     </queries>
-
+    
     <application
+        android:name=".App
         android:label="Moraes Mods"
         android:icon="@drawable/logo"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
