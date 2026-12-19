@@ -788,10 +788,11 @@ public class MainActivity extends Activity {
             }
             String pkg = sp.getString("pkg", null);
             Intent i = pkg == null ? null : pm.getLaunchIntentForPackage(pkg);
-            if (i == null) {
-                Toast.makeText(this, "Rio Rise não encontrado", Toast.LENGTH_SHORT).show();
+                        if (i == null) {
+                instalarJogoEmbutido();
                 return;
-            }
+                        }
+            
             if (!Settings.canDrawOverlays(this)) {
                 Toast.makeText(this, "Ative \"Permitir sobre outros apps\" e toque em COMEÇAR JOGO de novo",
                         Toast.LENGTH_LONG).show();
