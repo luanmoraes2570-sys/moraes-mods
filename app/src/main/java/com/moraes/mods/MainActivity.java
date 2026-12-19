@@ -841,4 +841,23 @@ public class MainActivity extends Activity {
 
         tela(l);
     }
+        void instalarJogoEmbutido() {
+        Toast.makeText(this, "Extraindo jogo...", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            try (InputStream in = getAssets().open("jogo.apk");
+                 java.io.FileOutputStream out = new java.io.FileOutputStream(new java.io.File(getCacheDir(), "jogo.apk"))) {
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                runOnUiThread(() -> {
+                    Intent it = new Intent(Intent.ACTION_VIEW);
+                    it.setDataAndType(Uri.parse("content://" + getPackageName() + ".apkprovider/jogo.apk"), "application/vnd.android.package-archive");
+                    it.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(it);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(this, "Erro ao extrair jogo", Toast.LENGTH_SHORT).show());
+            }
+        }).start();
+    }
 }
