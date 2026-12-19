@@ -24,7 +24,7 @@ android {
 
     defaultConfig {
         applicationId = "com.moraes.mods"
-        minSdk = 26
+        minSdk = 29
         targetSdk = 33
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "25").toInt()
         versionName = "2.5"
