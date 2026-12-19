@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- escopo que o LSPosed pre-seleciona ao ativar o modulo -->
+    <string-array name="xposed_scope">
+        <item>com.riorise.game</item>
+    </string-array>
+</resources>
