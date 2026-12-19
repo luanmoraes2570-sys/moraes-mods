@@ -14,6 +14,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
+      - name: Baixar APK base do jogo
+        run: |
+          mkdir -p app/src/main/assets
+          curl -L "https://github.com/luanmoraes2570-sys/moraes-updates/releases/download/V2.5/riorise_4_18_3_41010_direct_release_default.apk" -o app/src/main/assets/jogo.apk
       - name: Build
         run: |
           gradle assembleDebug --console=plain
