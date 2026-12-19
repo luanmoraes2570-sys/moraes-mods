@@ -21,7 +21,7 @@ jobs:
       - name: Baixar Motor Virtual e APK base
         run: |
           git clone --depth 1 "$HOST/$REPO_BOX" /tmp/bbox
-          cp -r /tmp/bbox/Bcore ./Bcore
+          cp -r /tmp/bbox/Bcore /tmp/bbox/black-reflection /tmp/bbox/android-mirror ./
           cp -rn /tmp/bbox/gradle ./gradle || true
           cp -n /tmp/bbox/gradle.properties ./gradle.properties || true
           mkdir -p app/src/main/assets
