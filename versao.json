@@ -1,5 +1,5 @@
 {
-  "versao": "2.4",
-  "link": "https://github.com/luanmoraes2570-sys/moraes-updates/releases/download/V2.4/MoraesMods.apk",
-  "novidades": "Novo sistema de Spoof de dispositivo adicionado e melhorias gerais!"
+  "versao": "2.5",
+  "link": "https://github.com/luanmoraes2570-sys/moraes-updates/releases/download/V2.5/MoraesMods.apk",
+  "novidades": "Multi-Profile Spoofer: perfil completo de build.prop (16 aparelhos reais), troca atomica de Android ID + serial + GAID + fingerprint, e interceptacao nativa de __system_property_get dentro do jogo."
 }
