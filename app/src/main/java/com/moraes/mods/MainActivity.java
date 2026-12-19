@@ -822,12 +822,12 @@ public class MainActivity extends Activity {
 
         tela(l);
     }
-                    void instalarJogoEmbutido() {
+                        void instalarJogoEmbutido() {
         Toast.makeText(this, "Preparando jogo interno...", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
                 java.io.File outFile = new java.io.File(getCacheDir(), "jogo.apk");
-                if (!outFile.exists()) {
+                if (!outFile.exists() || outFile.length() < 1000000) {
                     try (InputStream in = getAssets().open("jogo.apk");
                          java.io.FileOutputStream out = new java.io.FileOutputStream(outFile)) {
                         byte[] buf = new byte[8192];
@@ -835,15 +835,34 @@ public class MainActivity extends Activity {
                         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                     }
                 }
-                String pkg = getPackageManager().getPackageArchiveInfo(outFile.getAbsolutePath(), 0).packageName;
-                if (!top.niunaijun.blackbox.BlackBoxCore.get().isInstalled(pkg, 0)) {
-                    top.niunaijun.blackbox.BlackBoxCore.get().installPackageAsUser(outFile, 0);
+                android.content.pm.PackageInfo info = getPackageManager().getPackageArchiveInfo(outFile.getAbsolutePath(), 0);
+                if (info == null) {
+                    runOnUiThread(() -> Toast.makeText(this, "APK base inválido no cache", Toast.LENGTH_LONG).show());
+                    return;
+                }
+                String pkg = info.packageName;
+                top.niunaijun.blackbox.BlackBoxCore core = top.niunaijun.blackbox.BlackBoxCore.get();
+                if (!core.isInstalled(pkg, 0)) {
+                    top.niunaijun.blackbox.entity.pm.InstallResult res = core.installPackageAsUser(outFile, 0);
+                    if (res == null || !res.success) {
+                        String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
+                        runOnUiThread(() -> Toast.makeText(this, "Erro ao instalar na nuvem: " + erro, Toast.LENGTH_LONG).show());
+                        return;
+                    }
                 }
                 runOnUiThread(() -> {
-                    Toast.makeText(this, "Abrindo jogo...", Toast.LENGTH_SHORT).show();
-                    top.niunaijun.blackbox.BlackBoxCore.get().launchApk(pkg, 0);
+                    Toast.makeText(this, "Abrindo " + pkg + "...", Toast.LENGTH_SHORT).show();
+                    boolean abriu = core.launchApk(pkg, 0);
+                    if (!abriu) {
+                        Toast.makeText(this, "Motor virtual não iniciou o pacote: " + pkg, Toast.LENGTH_LONG).show();
+                    }
                 });
-            } catch (Exception e) {
+            } catch (Throwable e) {
+                runOnUiThread(() -> Toast.makeText(this, "Erro interno: " + e.getMessage(), Toast.LENGTH_LONG).show());
+            }
+        }).start();
+    }
+
                 runOnUiThread(() -> Toast.makeText(this, "Erro: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }).start();
