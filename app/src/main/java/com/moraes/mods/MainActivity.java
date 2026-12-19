@@ -822,7 +822,7 @@ public class MainActivity extends Activity {
 
         tela(l);
     }
-                        void instalarJogoEmbutido() {
+                void instalarJogoEmbutido() {
         Toast.makeText(this, "Preparando jogo interno...", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             try {
@@ -837,36 +837,29 @@ public class MainActivity extends Activity {
                 }
                 android.content.pm.PackageInfo info = getPackageManager().getPackageArchiveInfo(outFile.getAbsolutePath(), 0);
                 if (info == null) {
-                    runOnUiThread(() -> Toast.makeText(this, "APK base inválido no cache", Toast.LENGTH_LONG).show());
+                    runOnUiThread(() -> Toast.makeText(this, "APK base inválido", Toast.LENGTH_LONG).show());
                     return;
                 }
                 String pkg = info.packageName;
-                top.niunaijun.blackbox.BlackBoxCore core = top.niunaijun.blackbox.BlackBoxCore.get();
+                var core = top.niunaijun.blackbox.BlackBoxCore.get();
                 if (!core.isInstalled(pkg, 0)) {
-                    top.niunaijun.blackbox.entity.pm.InstallResult res = core.installPackageAsUser(outFile, 0);
+                    var res = core.installPackageAsUser(outFile, 0);
                     if (res == null || !res.success) {
                         String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
-                        runOnUiThread(() -> Toast.makeText(this, "Erro ao instalar na nuvem: " + erro, Toast.LENGTH_LONG).show());
+                        runOnUiThread(() -> Toast.makeText(this, "Erro na nuvem: " + erro, Toast.LENGTH_LONG).show());
                         return;
                     }
                 }
                 runOnUiThread(() -> {
                     Toast.makeText(this, "Abrindo " + pkg + "...", Toast.LENGTH_SHORT).show();
-                    boolean abriu = core.launchApk(pkg, 0);
-                    if (!abriu) {
-                        Toast.makeText(this, "Motor virtual não iniciou o pacote: " + pkg, Toast.LENGTH_LONG).show();
-                    }
+                    core.launchApk(pkg, 0);
                 });
             } catch (Throwable e) {
                 runOnUiThread(() -> Toast.makeText(this, "Erro interno: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }).start();
     }
-
-                runOnUiThread(() -> Toast.makeText(this, "Erro: " + e.getMessage(), Toast.LENGTH_LONG).show());
-            }
-        }).start();
-    }
-
+}
+        
 
 }
