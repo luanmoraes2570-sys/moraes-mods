@@ -1,15 +1,9 @@
 plugins { id("com.android.application") version "8.7.2" apply false }
+plugins { id("com.android.application") version "8.7.2" apply false }
 
-subprojects {
-    afterEvaluate {
-        if (project.name != "app" && project.extensions.findByName("android") != null) {
-            project.extensions.configure<com.android.build.gradle.BaseExtension>("android") {
-                compileSdkVersion(35)
-                defaultConfig {
-                    minSdk = 29
-                    targetSdk = 33
-                }
-            }
-        }
-    }
+allprojects {
+    extra["compileSdkVersion"] = 35
+    extra["targetSdkVersion"] = 33
+    extra["minSdkVersion"] = 29
+    extra["buildToolsVersion"] = "35.0.0"
 }
