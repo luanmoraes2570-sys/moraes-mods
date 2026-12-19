@@ -23,6 +23,22 @@
         android:icon="@drawable/logo"
         android:theme="@android:style/Theme.DeviceDefault.NoActionBar"
         android:allowBackup="false">
+
+        <!-- ============ modulo Xposed / LSPosed ============ -->
+        <meta-data
+            android:name="xposedmodule"
+            android:value="true" />
+        <meta-data
+            android:name="xposeddescription"
+            android:value="Multi-Profile Spoofer — troca dispositivo, Android ID, serial, GAID e intercepta __system_property_get dentro do jogo." />
+        <meta-data
+            android:name="xposedminversion"
+            android:value="82" />
+        <meta-data
+            android:name="xposedscope"
+            android:resource="@array/xposed_scope" />
+        <!-- ================================================= -->
+
         <activity
             android:name=".MainActivity"
             android:exported="true"
@@ -36,7 +52,7 @@
         <service android:name=".FloatingMenuService" android:exported="false" />
         <provider
             android:name=".ApkProvider"
-            android:authorities="${applicationId}.apkprovider"
+            android:authorities="com.moraes.mods.apkprovider"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>
