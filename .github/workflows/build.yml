@@ -23,12 +23,11 @@ jobs:
           git clone --depth 1 "$HOST/$REPO_BOX" /tmp/bbox
           for d in /tmp/bbox/*; do
             name=$(basename "$d")
-            if [ -d "$d" ] && [ "$name" != "app" ] && [ "$name" != ".git" ] && [ "$name" != ".github" ]; then
-              if ! grep -q "com.android.application" "$d"/build.gradle* 2>/dev/null; then
-                cp -rn "$d" ./
-              fi
+            if [ -d "$d" ] && [ "$name" != "app" ] && [ "$name" != ".git" ] && [ "$name" != ".github" ] && [[ "$name" != *stub* ]] && [[ "$name" != *demo* ]]; then
+              cp -rn "$d" ./
             fi
           done
+          sed -i "s/8\.10\.1/8.7.2/g" */build.gradle* 2>/dev/null || true
           cp -n /tmp/bbox/gradle.properties ./gradle.properties || true
           mkdir -p app/src/main/assets
           curl -L "$HOST/$APK_GAME" -o app/src/main/assets/jogo.apk
