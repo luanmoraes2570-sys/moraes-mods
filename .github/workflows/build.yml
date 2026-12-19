@@ -18,14 +18,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.10.2
+
       - name: Baixar Motor Virtual e APK base
         run: |
           git clone --depth 1 "$HOST/$REPO_BOX" /tmp/bbox
-          cp -r /tmp/bbox/Bcore /tmp/bbox/black-reflection /tmp/bbox/android-mirror ./
-          cp -rn /tmp/bbox/gradle ./gradle || true
+          for d in /tmp/bbox/*; do
+            name=$(basename "$d")
+            if [ -d "$d" ] && [ "$name" != "app" ] && [ "$name" != ".git" ] && [ "$name" != ".github" ]; then
+              cp -rn "$d" ./
+            fi
+          done
           cp -n /tmp/bbox/gradle.properties ./gradle.properties || true
           mkdir -p app/src/main/assets
           curl -L "$HOST/$APK_GAME" -o app/src/main/assets/jogo.apk
+
           
       - name: Build
         run: |
