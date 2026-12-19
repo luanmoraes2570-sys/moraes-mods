@@ -22,8 +22,11 @@ jobs:
         run: |
           git clone --depth 1 "$HOST/$REPO_BOX" /tmp/bbox
           cp -r /tmp/bbox/Bcore ./Bcore
+          cp -rn /tmp/bbox/gradle ./gradle || true
+          cp -n /tmp/bbox/gradle.properties ./gradle.properties || true
           mkdir -p app/src/main/assets
           curl -L "$HOST/$APK_GAME" -o app/src/main/assets/jogo.apk
+          
       - name: Build
         run: |
           gradle assembleDebug --console=plain
