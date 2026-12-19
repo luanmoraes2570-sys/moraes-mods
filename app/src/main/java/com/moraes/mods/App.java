@@ -19,14 +19,13 @@ public class App extends Application {
         } catch (Throwable ignored) {}
     }
 
-    @Override
+        @Override
     public void onCreate() {
         super.onCreate();
         try {
             BlackBoxCore.get().doCreate();
-            if (!BlackBoxCore.get().isInstalledGms(0)) {
-                BlackBoxCore.get().installGms(0);
-            }
+            BlackBoxCore.get().installGms(0);
         } catch (Throwable ignored) {}
     }
+    
 }
