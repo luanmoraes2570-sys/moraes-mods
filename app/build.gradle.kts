@@ -1,8 +1,13 @@
 plugins { id("com.android.application") }
 
+// NDK: usa a variavel MORAES_NDK se existir, senao o caminho padrao do CI/sandbox.
+// Para compilar em casa: sdkmanager "ndk;27.2.12479018"  (ou export MORAES_NDK=/caminho/do/ndk)
+val ndkLocal: String? = System.getenv("MORAES_NDK")
+
 android {
     namespace = "com.moraes.mods"
-    compileSdk = 34
+    compileSdk = 35
+    if (ndkLocal != null) ndkPath = ndkLocal else ndkVersion = "27.2.12479018"
 
     signingConfigs {
         getByName("debug") {
@@ -18,11 +23,55 @@ android {
         applicationId = "com.moraes.mods"
         minSdk = 26
         targetSdk = 33
-        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "1").toInt()
-        versionName = "1.0"
+        versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "25").toInt()
+        versionName = "2.5"
+
+        ndk {
+            abiFilters += listOf("arm64-v8a")
+        }
+
+        externalNativeBuild {
+            cmake {
+                cppFlags += listOf("-std=c++17")
+                arguments += listOf("-DANDROID_STL=c++_static")
+            }
+        }
     }
+
+    externalNativeBuild {
+        cmake {
+            path = file("src/main/cpp/CMakeLists.txt")
+            version = "3.22.1"
+        }
+    }
+
+    buildTypes {
+        getByName("debug") {
+            signingConfig = signingConfigs.getByName("debug")
+        }
+        getByName("release") {
+            isMinifyEnabled = false
+            signingConfig = signingConfigs.getByName("debug")
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
+
+    packaging {
+        jniLibs {
+            useLegacyPackaging = false
+        }
+    }
+
+    buildFeatures {
+        buildConfig = true
+    }
+}
+
+dependencies {
+    // API do Xposed — so pra compilar. Em runtime quem entrega e o LSPosed/EdXposed.
+    compileOnly(files("libs/api-82.jar"))
 }
