@@ -74,7 +74,9 @@ android {
     }
 }
 
-dependencies {
+dependencies
+{implementation(project(":Bcore"))
+
     // API do Xposed — so pra compilar. Em runtime quem entrega e o LSPosed/EdXposed.
     compileOnly(files("libs/api-82.jar"))
 }
