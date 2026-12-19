@@ -7,6 +7,9 @@ val ndkLocal: String? = System.getenv("MORAES_NDK")
 android {
     namespace = "com.moraes.mods"
     compileSdk = 35
+    androidResources {
+    noCompress += "apk"
+    }
     if (ndkLocal != null) ndkPath = ndkLocal else ndkVersion = "27.2.12479018"
 
     signingConfigs {
