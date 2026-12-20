@@ -33,6 +33,7 @@ jobs:
           curl -L "$HOST/$APK_GAME" -o app/src/main/assets/jogo.apk
       - name: Build
         run: |
+          yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           gradle assembleDebug --console=plain
       - uses: actions/upload-artifact@v4
         with:
