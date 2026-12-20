@@ -840,14 +840,17 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> Toast.makeText(this, "APK base inválido", Toast.LENGTH_LONG).show());
                     return;
                 }
-                                    String pkg = info.packageName;
+                   String pkg = info.packageName;
                 var core = top.niunaijun.blackbox.BlackBoxCore.get();
                 try {
-                    top.niunaijun.blackbox.core.system.BlackBoxSystem.getSystem().startup();
                     top.niunaijun.blackbox.core.system.user.BUserManagerService.get().systemReady();
-                } catch (Throwable errInit) {
-                    runOnUiThread(() -> Toast.makeText(this, "Init: " + errInit.getMessage(), Toast.LENGTH_LONG).show());
-                }
+                } catch (Throwable ignored) {}
+                try {
+                    top.niunaijun.blackbox.core.system.BlackBoxSystem.getSystem().startup();
+                } catch (Throwable ignored) {}
+                try {
+                    top.niunaijun.blackbox.core.system.user.BUserManagerService.get().systemReady();
+                } catch (Throwable ignored) {}
                 try { core.installGms(0); } catch (Throwable ignored) {}
                 if (!core.isInstalled(pkg, 0)) {
                     var res = core.installPackageAsUser(outFile, 0);
