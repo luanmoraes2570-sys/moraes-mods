@@ -382,8 +382,19 @@ public class FloatingMenuService extends Service {
         });
         conteudo.addView(tela);
 
-        Button fechar = botao("Fechar menu");
-        fechar.setOnClickListener(v -> stopSelf());
+                Button fechar = botao("Fechar tudo");
+        fechar.setOnClickListener(v -> {
+            try {
+                SharedPreferences spJogo = getSharedPreferences("jogo_cfg", MODE_PRIVATE);
+                String pkg = spJogo.getString("pkg", "com.riorise.game");
+                top.niunaijun.blackbox.BlackBoxCore.get().stopPackage(pkg, 0);
+            } catch (Throwable ignored) {
+            }
+            stopForeground(true);
+            stopSelf();
+            android.os.Process.killProcess(android.os.Process.myPid());
+        });
+
         conteudo.addView(linhaBotoes(8, fechar));
 
         LinearLayout.LayoutParams ppInit = new LinearLayout.LayoutParams(
