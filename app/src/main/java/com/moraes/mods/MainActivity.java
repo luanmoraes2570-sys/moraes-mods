@@ -842,7 +842,23 @@ public class MainActivity extends Activity {
                 }
                String pkg = info.packageName;
                 var core = top.niunaijun.blackbox.BlackBoxCore.get();
-                try { core.installGms(0); } catch (Throwable ignored) {}
+                                try {
+                    var gmsRes = core.installGms(0);
+                    if (gmsRes != null && !gmsRes.success) {
+                        String gmsErro = gmsRes.msg != null ? gmsRes.msg : "Falha ao instalar GMS";
+                        runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
+                                .setTitle("Erro GMS")
+                                .setMessage(gmsErro)
+                                .setPositiveButton("OK", null).show());
+                    }
+                } catch (Throwable e) {
+                    String gmsErro = e.getMessage() != null ? e.getMessage() : e.toString();
+                    runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
+                            .setTitle("Erro GMS")
+                            .setMessage(gmsErro)
+                            .setPositiveButton("OK", null).show());
+                }
+
                 
                 if (!core.isInstalled(pkg, 0)) {
                     var res = core.installPackageAsUser(outFile, 0);
