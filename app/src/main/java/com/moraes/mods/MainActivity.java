@@ -829,8 +829,39 @@ public class MainActivity extends Activity {
 
         tela(l);
     }
-                void instalarJogoEmbutido() {
-        Toast.makeText(this, "Preparando jogo interno...", Toast.LENGTH_SHORT).show();
+                    void instalarJogoEmbutido() {
+        var core = top.niunaijun.blackbox.BlackBoxCore.get();
+        android.content.SharedPreferences sp = getSharedPreferences("jogo_cfg", MODE_PRIVATE);
+        String pkgSalvo = sp.getString("pkg", null);
+
+        // Atalho rápido: se já estiver instalado, abre direto sem demora
+        if (pkgSalvo != null && core.isInstalled(pkgSalvo, 0)) {
+            core.launchApk(pkgSalvo, 0);
+            return;
+        }
+
+        // Primeira vez (não instalado): mostra aviso escuro e instala em segundo plano
+        android.widget.LinearLayout boxLoad = new android.widget.LinearLayout(this);
+        boxLoad.setOrientation(android.widget.LinearLayout.HORIZONTAL);
+        boxLoad.setGravity(android.view.Gravity.CENTER_VERTICAL);
+        boxLoad.setBackgroundColor(0xFF101216);
+        int pad = (int) (20 * getResources().getDisplayMetrics().density);
+        boxLoad.setPadding(pad, pad, pad, pad);
+
+        android.widget.ProgressBar pb = new android.widget.ProgressBar(this);
+        boxLoad.addView(pb);
+
+        android.widget.TextView txtLoad = new android.widget.TextView(this);
+        txtLoad.setText("  Preparando jogo pela primeira vez...");
+        txtLoad.setTextColor(0xFFFFFFFF);
+        txtLoad.setTextSize(14);
+        boxLoad.addView(txtLoad);
+
+        final android.app.AlertDialog loading = new android.app.AlertDialog.Builder(this)
+                .setView(boxLoad)
+                .setCancelable(false)
+                .show();
+
         new Thread(() -> {
             try {
                 java.io.File outFile = new java.io.File(getCacheDir(), "jogo.apk");
@@ -842,6 +873,44 @@ public class MainActivity extends Activity {
                         while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                     }
                 }
+                android.content.pm.PackageInfo info = getPackageManager()
+                        .getPackageArchiveInfo(outFile.getAbsolutePath(), 0);
+                if (info == null) {
+                    runOnUiThread(() -> {
+                        loading.dismiss();
+                        Toast.makeText(this, "APK base inválido", Toast.LENGTH_LONG).show();
+                    });
+                    return;
+                }
+                String pkg = info.packageName;
+                if (!core.isInstalled(pkg, 0)) {
+                    var res = core.installPackageAsUser(outFile, 0);
+                    if (res == null || !res.success) {
+                        String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
+                        runOnUiThread(() -> {
+                            loading.dismiss();
+                            new android.app.AlertDialog.Builder(this)
+                                    .setTitle("Erro completo")
+                                    .setMessage(erro)
+                                    .setPositiveButton("OK", null).show();
+                        });
+                        return;
+                    }
+                }
+                sp.edit().putString("pkg", pkg).apply();
+                runOnUiThread(() -> {
+                    loading.dismiss();
+                    core.launchApk(pkg, 0);
+                });
+            } catch (Throwable e) {
+                runOnUiThread(() -> {
+                    loading.dismiss();
+                    Toast.makeText(this, "Erro interno: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                });
+            }
+        }).start();
+    }
+
                 android.content.pm.PackageInfo info = getPackageManager().getPackageArchiveInfo(outFile.getAbsolutePath(), 0);
                 if (info == null) {
                     runOnUiThread(() -> Toast.makeText(this, "APK base inválido", Toast.LENGTH_LONG).show());
