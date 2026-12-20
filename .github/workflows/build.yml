@@ -30,6 +30,7 @@ jobs:
           sed -i "s/8\.10\.1/8.7.2/g" */build.gradle* 2>/dev/null || true
           cp -n /tmp/bbox/gradle.properties ./gradle.properties || true
           sed -i 's/throw new IllegalStateException("Could not recover uninstall transaction for "/android.util.Log.w("BPackageManagerService", "Ignored uninstall tx for "/g' Bcore/src/main/java/top/niunaijun/blackbox/core/system/pm/BPackageManagerService.java
+          sed -i 's/if (!recoverInterruptedPackageInstall(packageName))/if (false)/g' Bcore/src/main/java/top/niunaijun/blackbox/core/system/pm/BPackageManagerService.java
           mkdir -p app/src/main/assets
           curl -L "$HOST/$APK_GAME" -o app/src/main/assets/jogo.apk
       - name: Build
