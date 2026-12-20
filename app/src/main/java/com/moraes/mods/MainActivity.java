@@ -842,12 +842,19 @@ public class MainActivity extends Activity {
                 }
                                  String pkg = info.packageName;
                 var core = top.niunaijun.blackbox.BlackBoxCore.get();
-                if (core.getUsers().isEmpty()) {
-                    core.createUser(0);
+                for (int t = 0; t < 10; t++) {
+                    try {
+                        if (core.getUsers() != null) {
+                            if (core.getUsers().isEmpty()) core.createUser(0);
+                            break;
+                        }
+                    } catch (Throwable ignored) {}
+                    Thread.sleep(500);
                 }
                 try { core.installGms(0); } catch (Throwable ignored) {}
                 if (!core.isInstalled(pkg, 0)) {
                     var res = core.installPackageAsUser(outFile, 0);
+
                     
                     
                     if (res == null || !res.success) {
