@@ -7,7 +7,7 @@ import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
-import android.content.res.ColorStateList;
+import android.content.res.ColorStateList; 
 import android.graphics.LinearGradient;
 import android.graphics.Shader;
 import android.graphics.Typeface;
@@ -847,7 +847,8 @@ public class MainActivity extends Activity {
                     var res = core.installPackageAsUser(outFile, 0);
                     if (res == null || !res.success) {
                         String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
-                        runOnUiThread(() -> Toast.makeText(this, "Erro na nuvem: " + erro, Toast.LENGTH_LONG).show());
+                        runOnUiThread(() -> new android.app.AlertDialog.Builder(this).setTitle("Erro completo").setMessage(erro).setPositiveButton("OK", null).show());
+                        
                         return;
                     }
                 }
