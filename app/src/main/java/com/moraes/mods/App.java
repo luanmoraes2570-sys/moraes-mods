@@ -5,6 +5,8 @@ import android.content.Context;
 import android.util.Log;
 import top.niunaijun.blackbox.BlackBoxCore;
 import top.niunaijun.blackbox.app.configuration.ClientConfiguration;
+import top.niunaijun.blackbox.core.system.user.BUserManagerService;
+import top.niunaijun.blackbox.core.system.pm.BPackageManagerService;
 
 public class App extends Application {
     private static final String TAG = "MoraesModsApp";
@@ -36,6 +38,18 @@ public class App extends Application {
             BlackBoxCore.get().doCreate();
         } catch (Throwable e) {
             Log.e(TAG, "Erro no doCreate", e);
+        }
+        if (BlackBoxCore.get().isServerProcess()) {
+            try {
+                BUserManagerService.get().systemReady();
+            } catch (Throwable e) {
+                Log.e(TAG, "Erro no BUserManagerService.systemReady", e);
+            }
+            try {
+                BPackageManagerService.get().systemReady();
+            } catch (Throwable e) {
+                Log.e(TAG, "Erro no BPackageManagerService.systemReady", e);
+            }
         }
     }
 }
