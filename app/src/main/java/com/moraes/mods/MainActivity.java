@@ -840,22 +840,18 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> Toast.makeText(this, "APK base inválido", Toast.LENGTH_LONG).show());
                     return;
                 }
-                                 String pkg = info.packageName;
+                                    String pkg = info.packageName;
                 var core = top.niunaijun.blackbox.BlackBoxCore.get();
-                for (int t = 0; t < 10; t++) {
-                    try {
-                        if (core.getUsers() != null) {
-                            if (core.getUsers().isEmpty()) core.createUser(0);
-                            break;
-                        }
-                    } catch (Throwable ignored) {}
-                    Thread.sleep(500);
+                try {
+                    top.niunaijun.blackbox.core.system.BlackBoxSystem.getSystem().startup();
+                    top.niunaijun.blackbox.core.system.user.BUserManagerService.get().systemReady();
+                } catch (Throwable errInit) {
+                    runOnUiThread(() -> Toast.makeText(this, "Init: " + errInit.getMessage(), Toast.LENGTH_LONG).show());
                 }
                 try { core.installGms(0); } catch (Throwable ignored) {}
                 if (!core.isInstalled(pkg, 0)) {
                     var res = core.installPackageAsUser(outFile, 0);
 
-                    
                     
                     if (res == null || !res.success) {
                         String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
