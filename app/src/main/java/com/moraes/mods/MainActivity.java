@@ -784,13 +784,20 @@ public class MainActivity extends Activity {
             instalarJogoEmbutido();
         })));
 
-
         l.addView(linha(14,
-                btn("\u25B6 YOUTUBE", false, v -> abrirLink(YOUTUBE_URL)),
-                btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL))));
-        l.addView(linha(10,
-                btn("\uD83D\uDCAC DISCORD 2", false, v -> abrirLink(DISCORD_URL2)),
+                btn("\uD83D\uDCAC DISCORD", false, v -> abrirLink(DISCORD_URL)),
                 btn("\uD83C\uDFAD SPOOF", true, v -> mostrarSpoof())));
+        l.addView(linha(10,
+                btn("GOOGLE", false, v -> {
+                    try {
+                        android.content.Intent it = new android.content.Intent(android.provider.Settings.ACTION_ADD_ACCOUNT);
+                        it.putExtra(android.provider.Settings.EXTRA_ACCOUNT_TYPES, new String[]{"com.google"});
+                        startActivity(it);
+                    } catch (Throwable e) {
+                        Toast.makeText(this, "Não foi possível abrir contas do Google", Toast.LENGTH_SHORT).show();
+                    }
+                })));
+
 
         l.addView(linha(10, btn("SAIR", false, v -> sair())));
 
