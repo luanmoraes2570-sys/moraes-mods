@@ -911,48 +911,5 @@ public class MainActivity extends Activity {
         }).start();
     }
 
-                android.content.pm.PackageInfo info = getPackageManager().getPackageArchiveInfo(outFile.getAbsolutePath(), 0);
-                if (info == null) {
-                    runOnUiThread(() -> Toast.makeText(this, "APK base inválido", Toast.LENGTH_LONG).show());
-                    return;
-                }
-               String pkg = info.packageName;
-                var core = top.niunaijun.blackbox.BlackBoxCore.get();
-                                try {
-                    var gmsRes = core.installGms(0);
-                    if (gmsRes != null && !gmsRes.success) {
-                        String gmsErro = gmsRes.msg != null ? gmsRes.msg : "Falha ao instalar GMS";
-                        runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
-                                .setTitle("Erro GMS")
-                                .setMessage(gmsErro)
-                                .setPositiveButton("OK", null).show());
-                    }
-                } catch (Throwable e) {
-                    String gmsErro = e.getMessage() != null ? e.getMessage() : e.toString();
-                    runOnUiThread(() -> new android.app.AlertDialog.Builder(this)
-                            .setTitle("Erro GMS")
-                            .setMessage(gmsErro)
-                            .setPositiveButton("OK", null).show());
-                }
-
-                
-                if (!core.isInstalled(pkg, 0)) {
-                    var res = core.installPackageAsUser(outFile, 0);
-                    if (res == null || !res.success) {
-                        String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
-                        runOnUiThread(() -> new android.app.AlertDialog.Builder(this).setTitle("Erro completo").setMessage(erro).setPositiveButton("OK", null).show());
-                        
-                        return;
-                    }
-                }
-                runOnUiThread(() -> {
-                    Toast.makeText(this, "Abrindo " + pkg + "...", Toast.LENGTH_SHORT).show();
-                    core.launchApk(pkg, 0);
-                });
-                        } catch (Throwable e) {
-                runOnUiThread(() -> Toast.makeText(this, "Erro interno: " + e.getMessage(), Toast.LENGTH_LONG).show());
-            }
-        }).start();
-    }
 }
 
