@@ -4,6 +4,8 @@ import android.app.Application;
 import android.content.Context;
 import top.niunaijun.blackbox.BlackBoxCore;
 import top.niunaijun.blackbox.app.configuration.ClientConfiguration;
+import top.niunaijun.blackbox.core.system.user.BUserManagerService;
+import top.niunaijun.blackbox.core.system.pm.BPackageManagerService;
 
 public class App extends Application {
     @Override
@@ -30,5 +32,9 @@ public class App extends Application {
         try {
             BlackBoxCore.get().doCreate();
         } catch (Throwable ignored) {}
+        if (BlackBoxCore.get().isServerProcess()) {
+            try { BUserManagerService.get().systemReady(); } catch (Throwable ignored) {}
+            try { BPackageManagerService.get().systemReady(); } catch (Throwable ignored) {}
+        }
     }
 }
