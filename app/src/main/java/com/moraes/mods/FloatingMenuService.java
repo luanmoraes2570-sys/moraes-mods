@@ -10,6 +10,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
@@ -32,16 +33,17 @@ import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
 
 public class FloatingMenuService extends Service {
-    static final int ACCENT = 0xFF0099FF;
-    static final int ACCENT2 = 0xFF00E5FF;
-    static final int FUNDO = 0xF5030712;
-    static final int CARD = 0xFF0A1429;
+    static final int ACCENT = 0xFF00A8FF;
+    static final int ACCENT2 = 0xFF4CD6FF;
+    static final int FUNDO = 0xF00B0B0E;
+    static final int CARD = 0xFF15161B;
+    static final int BORDA = 0xFF2B2E38;
     static final int TXT = 0xFFFFFFFF;
-    static final int SUB = 0xFF94A8C4;
-    static final int LARGURA = 270;
+    static final int SUB = 0xFF9AA3B2;
 
     WindowManager wm;
     LinearLayout root;
+    ImageView bolinha;
     ScrollView panel;
     LinearLayout conteudo;
     WindowManager.LayoutParams lp;
@@ -54,11 +56,25 @@ public class FloatingMenuService extends Service {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
 
+    int larguraPainelPx() {
+        int larguraTela = getResources().getDisplayMetrics().widthPixels;
+        int alturaTela = getResources().getDisplayMetrics().heightPixels;
+        boolean deitado = larguraTela > alturaTela;
+        int alvo = deitado ? Math.min(dp(320), (int) (larguraTela * 0.45f)) : dp(260);
+        return Math.max(dp(220), Math.min(alvo, larguraTela - dp(16)));
+    }
+
+    int tamanhoBolinhaPx() {
+        int larguraTela = getResources().getDisplayMetrics().widthPixels;
+        int alturaTela = getResources().getDisplayMetrics().heightPixels;
+        return larguraTela > alturaTela ? dp(46) : dp(52);
+    }
+
     GradientDrawable box(int fill, int stroke, int radius) {
         GradientDrawable g = new GradientDrawable();
         g.setColor(fill);
         g.setCornerRadius(radius);
-        if (stroke != 0) g.setStroke(Math.max(2, dp(1)), stroke);
+        if (stroke != 0) g.setStroke(Math.max(1, dp(1)), stroke);
         return g;
     }
 
@@ -87,6 +103,16 @@ public class FloatingMenuService extends Service {
         return START_STICKY;
     }
 
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        if (root != null && lp != null) {
+            int b = tamanhoBolinhaPx();
+            bolinha.setLayoutParams(new LinearLayout.LayoutParams(b, b));
+            reajustar();
+        }
+    }
+
     TextView texto(String t, int size, int cor, boolean bold) {
         TextView x = new TextView(this);
         x.setText(t);
@@ -100,10 +126,10 @@ public class FloatingMenuService extends Service {
         if (statusBarra == null) return;
         statusBarra.setText((ligado ? "\u2714  " : "\u2716  ") + nome + (ligado ? " : ATIVADO" : " : DESATIVADO"));
         statusBarra.setTextColor(ligado ? ACCENT2 : SUB);
-        statusBarra.setBackground(box(ligado ? 0x220099FF : 0x22708099, ligado ? ACCENT : 0x55708099, dp(10)));
+        statusBarra.setBackground(box(ligado ? 0x2200A8FF : 0x221E2028, ligado ? ACCENT : BORDA, dp(8)));
         statusBarra.setVisibility(View.VISIBLE);
         statusBarra.setAlpha(0f);
-        statusBarra.animate().alpha(1f).setDuration(180).start();
+        statusBarra.animate().alpha(1f).setDuration(160).start();
         reajustar();
     }
 
@@ -111,11 +137,11 @@ public class FloatingMenuService extends Service {
         Switch sw = new Switch(this);
         sw.setText(nome);
         sw.setTextColor(TXT);
-        sw.setTextSize(14);
-        sw.setPadding(dp(6), dp(8), dp(4), dp(8));
+        sw.setTextSize(12);
+        sw.setPadding(dp(6), dp(6), dp(4), dp(6));
         int[][] estados = {{android.R.attr.state_checked}, {}};
-        sw.setThumbTintList(new ColorStateList(estados, new int[]{ACCENT2, 0xFF708099}));
-        sw.setTrackTintList(new ColorStateList(estados, new int[]{0x660099FF, 0x44708099}));
+        sw.setThumbTintList(new ColorStateList(estados, new int[]{ACCENT2, 0xFF6B7280}));
+        sw.setTrackTintList(new ColorStateList(estados, new int[]{0x6600A8FF, 0x552B2E38}));
         sw.setOnCheckedChangeListener((btn, ligado) -> avisarStatus(nome, ligado));
         return sw;
     }
@@ -126,10 +152,10 @@ public class FloatingMenuService extends Service {
 
         final LinearLayout extra = new LinearLayout(this);
         extra.setOrientation(LinearLayout.VERTICAL);
-        extra.setPadding(dp(6), 0, dp(6), dp(6));
+        extra.setPadding(dp(6), 0, dp(6), dp(4));
         extra.setVisibility(View.GONE);
 
-        final TextView nivel = texto("Nível: 3 / 5", 12, ACCENT2, true);
+        final TextView nivel = texto("Nível: 3 / 5", 11, ACCENT2, true);
         extra.addView(nivel);
 
         SeekBar barra = new SeekBar(this);
@@ -137,7 +163,7 @@ public class FloatingMenuService extends Service {
         barra.setProgress(2);
         barra.setProgressTintList(ColorStateList.valueOf(ACCENT));
         barra.setThumbTintList(ColorStateList.valueOf(ACCENT2));
-        barra.setProgressBackgroundTintList(ColorStateList.valueOf(0x55708099));
+        barra.setProgressBackgroundTintList(ColorStateList.valueOf(BORDA));
         barra.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override
             public void onProgressChanged(SeekBar sb, int p, boolean doUsuario) {
@@ -169,19 +195,20 @@ public class FloatingMenuService extends Service {
         bloco.addView(sw);
         bloco.addView(extra);
         return bloco;
-            }
-         Button botao(String t) {
+    }
+
+    Button botao(String t) {
         Button b = new Button(this);
         b.setText(t);
         b.setAllCaps(true);
         b.setTextSize(11);
         b.setTextColor(TXT);
         b.setTypeface(Typeface.DEFAULT_BOLD);
-        b.setMinHeight(dp(42));
-        b.setMinimumHeight(dp(42));
+        b.setMinHeight(dp(36));
+        b.setMinimumHeight(dp(36));
         b.setStateListAnimator(null);
         b.setPadding(dp(4), 0, dp(4), 0);
-        b.setBackground(box(CARD, 0x990099FF, dp(12)));
+        b.setBackground(box(CARD, BORDA, dp(10)));
         return b;
     }
 
@@ -202,16 +229,17 @@ public class FloatingMenuService extends Service {
     }
 
     void grupo(final String titulo, String... opcoes) {
-        final TextView cab = texto("\u25B8  " + titulo, 12, ACCENT2, true);
-        cab.setLetterSpacing(0.06f);
-        cab.setPadding(dp(12), dp(11), dp(12), dp(11));
-        cab.setBackground(box(CARD, 0x660099FF, dp(12)));
+        final TextView cab = texto("\u25B8  " + titulo, 11, TXT, true);
+        cab.setLetterSpacing(0.05f);
+        cab.setPadding(dp(10), dp(8), dp(10), dp(8));
+        cab.setBackground(box(CARD, BORDA, dp(10)));
         LinearLayout.LayoutParams pc = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        pc.topMargin = dp(8);
+        pc.topMargin = dp(6);
 
         final LinearLayout corpo = new LinearLayout(this);
         corpo.setOrientation(LinearLayout.VERTICAL);
+        corpo.setPadding(dp(4), dp(2), dp(4), dp(2));
         corpo.setVisibility(View.GONE);
         for (String o : opcoes) {
             if (o.endsWith("#")) corpo.addView(opcaoNivel(o.substring(0, o.length() - 1)));
@@ -222,6 +250,8 @@ public class FloatingMenuService extends Service {
             boolean abrir = corpo.getVisibility() != View.VISIBLE;
             corpo.setVisibility(abrir ? View.VISIBLE : View.GONE);
             cab.setText((abrir ? "\u25BE  " : "\u25B8  ") + titulo);
+            cab.setTextColor(abrir ? ACCENT2 : TXT);
+            cab.setBackground(box(CARD, abrir ? ACCENT : BORDA, dp(10)));
             reajustar();
         });
         conteudo.addView(cab, pc);
@@ -237,21 +267,37 @@ public class FloatingMenuService extends Service {
             dias = String.valueOf(Math.max(d, 0));
         } catch (Exception ignored) {
         }
-        infoDias.setText("Dias restantes: " + dias);
+        infoDias.setText("Dias: " + dias);
     }
 
     void reajustar() {
         int largura = getResources().getDisplayMetrics().widthPixels;
         int altura = getResources().getDisplayMetrics().heightPixels;
-        conteudo.measure(
-                View.MeasureSpec.makeMeasureSpec(dp(LARGURA), View.MeasureSpec.EXACTLY),
-                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
-        int h = Math.min(conteudo.getMeasuredHeight(), (int) (altura * 0.7f));
-        panel.setLayoutParams(new LinearLayout.LayoutParams(dp(LARGURA), h));
-        int maxX = largura - dp(LARGURA) - dp(8);
-        if (lp.x > maxX) lp.x = Math.max(maxX, 0);
-        int maxY = altura - dp(56) - h - dp(24);
-        if (lp.y > maxY) lp.y = Math.max(maxY, 0);
+        boolean deitado = largura > altura;
+        int w = larguraPainelPx();
+        int tamBola = tamanhoBolinhaPx();
+
+        if (panel.getVisibility() == View.VISIBLE) {
+            conteudo.measure(
+                    View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            float fracaoAltura = deitado ? 0.78f : 0.65f;
+            int maxAltura = Math.max(dp(140), (int) (altura * fracaoAltura) - tamBola);
+            int h = Math.min(conteudo.getMeasuredHeight(), maxAltura);
+            LinearLayout.LayoutParams pp = new LinearLayout.LayoutParams(w, h);
+            pp.topMargin = dp(6);
+            panel.setLayoutParams(pp);
+
+            int maxX = largura - w - dp(8);
+            if (lp.x > maxX) lp.x = Math.max(maxX, 0);
+            int maxY = altura - tamBola - h - dp(16);
+            if (lp.y > maxY) lp.y = Math.max(maxY, 0);
+        } else {
+            int maxX = largura - tamBola - dp(8);
+            if (lp.x > maxX) lp.x = Math.max(maxX, 0);
+            int maxY = altura - tamBola - dp(16);
+            if (lp.y > maxY) lp.y = Math.max(maxY, 0);
+        }
         wm.updateViewLayout(root, lp);
     }
 
@@ -259,11 +305,12 @@ public class FloatingMenuService extends Service {
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
 
-        final ImageView bolinha = new ImageView(this);
+        int tamBola = tamanhoBolinhaPx();
+        bolinha = new ImageView(this);
         bolinha.setImageResource(R.drawable.logo);
-        root.addView(bolinha, new LinearLayout.LayoutParams(dp(56), dp(56)));
+        root.addView(bolinha, new LinearLayout.LayoutParams(tamBola, tamBola));
 
-        pulso = ObjectAnimator.ofFloat(bolinha, "alpha", 1f, 0.8f, 1f);
+        pulso = ObjectAnimator.ofFloat(bolinha, "alpha", 1f, 0.82f, 1f);
         pulso.setDuration(2600);
         pulso.setRepeatCount(ValueAnimator.INFINITE);
         pulso.setInterpolator(new AccelerateDecelerateInterpolator());
@@ -271,49 +318,49 @@ public class FloatingMenuService extends Service {
 
         conteudo = new LinearLayout(this);
         conteudo.setOrientation(LinearLayout.VERTICAL);
-        conteudo.setPadding(dp(14), dp(14), dp(14), dp(14));
+        conteudo.setPadding(dp(10), dp(10), dp(10), dp(10));
 
         panel = new ScrollView(this);
-        panel.setBackground(box(FUNDO, ACCENT, dp(20)));
+        panel.setBackground(box(FUNDO, BORDA, dp(14)));
         panel.addView(conteudo);
         panel.setVisibility(View.GONE);
 
-        TextView titulo = texto("MORAES MODS", 17, ACCENT, true);
-        titulo.setLetterSpacing(0.15f);
-        conteudo.addView(titulo);
+        LinearLayout cabTopo = new LinearLayout(this);
+        cabTopo.setOrientation(LinearLayout.HORIZONTAL);
+        cabTopo.setGravity(Gravity.CENTER_VERTICAL);
 
-        TextView faixa = texto("MOD MENU", 10, ACCENT2, true);
-        faixa.setLetterSpacing(0.15f);
-        faixa.setPadding(dp(10), dp(3), dp(10), dp(3));
-        faixa.setBackground(box(0x220099FF, 0x660099FF, dp(10)));
-        LinearLayout.LayoutParams pf = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        pf.topMargin = dp(6);
-        conteudo.addView(faixa, pf);
+        TextView titulo = texto("MORAES MODS", 14, TXT, true);
+        titulo.setLetterSpacing(0.12f);
+        LinearLayout.LayoutParams pt = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        cabTopo.addView(titulo, pt);
 
-        infoVendedor = texto("", 13, SUB, false);
-        infoDias = texto("", 13, SUB, false);
-        infoVendedor.setPadding(0, dp(10), 0, 0);
-        conteudo.addView(infoVendedor);
-        conteudo.addView(infoDias);
+        TextView faixa = texto("PRO", 9, ACCENT2, true);
+        faixa.setLetterSpacing(0.12f);
+        faixa.setPadding(dp(8), dp(2), dp(8), dp(2));
+        faixa.setBackground(box(0x2200A8FF, ACCENT, dp(8)));
+        cabTopo.addView(faixa);
+        conteudo.addView(cabTopo);
 
-        statusBarra = texto("", 11, ACCENT2, true);
-        statusBarra.setPadding(dp(10), dp(7), dp(10), dp(7));
+        LinearLayout linhaInfo = new LinearLayout(this);
+        linhaInfo.setOrientation(LinearLayout.HORIZONTAL);
+        linhaInfo.setPadding(0, dp(6), 0, dp(2));
+        infoVendedor = texto("", 11, SUB, false);
+        infoDias = texto("", 11, ACCENT2, true);
+        infoDias.setGravity(Gravity.END);
+        linhaInfo.addView(infoVendedor, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        linhaInfo.addView(infoDias, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        conteudo.addView(linhaInfo);
+
+        statusBarra = texto("", 10, ACCENT2, true);
+        statusBarra.setPadding(dp(8), dp(5), dp(8), dp(5));
         statusBarra.setVisibility(View.GONE);
         LinearLayout.LayoutParams ps = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        ps.topMargin = dp(8);
+        ps.topMargin = dp(6);
         conteudo.addView(statusBarra, ps);
-
-        TextView cabSpoof = texto("\uD83C\uDFAD  SPOOF \u00B7 DISPOSITIVO", 12, ACCENT2, true);
-        cabSpoof.setLetterSpacing(0.06f);
-        cabSpoof.setPadding(dp(12), dp(11), dp(12), dp(11));
-        cabSpoof.setBackground(box(CARD, 0x660099FF, dp(12)));
-        LinearLayout.LayoutParams pcs = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        pcs.topMargin = dp(10);
-        conteudo.addView(cabSpoof, pcs);
-        SpoofUI.montar(this, conteudo, this::reajustar);
 
         grupo("\u25C8 FARMS AUTOMÁTICOS", "Farm Mina", "Farm Fazenda", "Farm iFood#");
         grupo("\u2699 AJUSTES DE FARM", "Corrida automática", "Remover colisão");
@@ -322,8 +369,8 @@ public class FloatingMenuService extends Service {
         grupo("\u25C9 VISUAL / ESP", "Linha nos jogadores", "Caixa nos jogadores",
                 "Esqueleto dos players", "Campo de visão do Aimbot");
 
-        TextView aviso = texto("Demonstração visual: Funções teste.", 11, SUB, false);
-        aviso.setPadding(dp(4), dp(10), 0, dp(2));
+        TextView aviso = texto("Demonstração visual: Funções teste.", 10, SUB, false);
+        aviso.setPadding(dp(4), dp(8), 0, dp(2));
         conteudo.addView(aviso);
 
         Switch tela = opcao("Manter tela ligada");
@@ -337,10 +384,12 @@ public class FloatingMenuService extends Service {
 
         Button fechar = botao("Fechar menu");
         fechar.setOnClickListener(v -> stopSelf());
-        conteudo.addView(linhaBotoes(12, fechar));
+        conteudo.addView(linhaBotoes(8, fechar));
 
-        root.addView(panel, new LinearLayout.LayoutParams(dp(LARGURA),
-                LinearLayout.LayoutParams.WRAP_CONTENT));
+        LinearLayout.LayoutParams ppInit = new LinearLayout.LayoutParams(
+                larguraPainelPx(), LinearLayout.LayoutParams.WRAP_CONTENT);
+        ppInit.topMargin = dp(6);
+        root.addView(panel, ppInit);
 
         lp = new WindowManager.LayoutParams(
                 WindowManager.LayoutParams.WRAP_CONTENT,
@@ -349,8 +398,8 @@ public class FloatingMenuService extends Service {
                 WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
                 PixelFormat.TRANSLUCENT);
         lp.gravity = Gravity.TOP | Gravity.START;
-        lp.x = dp(8);
-        lp.y = dp(200);
+        lp.x = dp(10);
+        lp.y = dp(16);
 
         bolinha.setOnTouchListener(new View.OnTouchListener() {
             int inicioX, inicioY;
@@ -419,6 +468,4 @@ public class FloatingMenuService extends Service {
     public IBinder onBind(Intent intent) {
         return null;
     }
-            }
-                      
-            
+}
