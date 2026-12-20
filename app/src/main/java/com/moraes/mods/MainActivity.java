@@ -842,8 +842,10 @@ public class MainActivity extends Activity {
                 }
                 String pkg = info.packageName;
                 var core = top.niunaijun.blackbox.BlackBoxCore.get();
+                try { core.createUser(0); } catch (Throwable ignored) {}
                 if (!core.isInstalled(pkg, 0)) {
                     var res = core.installPackageAsUser(outFile, 0);
+                    
                     if (res == null || !res.success) {
                         String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
                         runOnUiThread(() -> Toast.makeText(this, "Erro na nuvem: " + erro, Toast.LENGTH_LONG).show());
