@@ -840,20 +840,21 @@ public class MainActivity extends Activity {
                     runOnUiThread(() -> Toast.makeText(this, "APK base inválido", Toast.LENGTH_LONG).show());
                     return;
                 }
-                   String pkg = info.packageName;
+               String pkg = info.packageName;
                 var core = top.niunaijun.blackbox.BlackBoxCore.get();
-                try {
-                    top.niunaijun.blackbox.core.system.user.BUserManagerService.get().systemReady();
-                } catch (Throwable ignored) {}
-                try {
-                    top.niunaijun.blackbox.core.system.BlackBoxSystem.getSystem().startup();
-                } catch (Throwable ignored) {}
-                try {
-                    top.niunaijun.blackbox.core.system.user.BUserManagerService.get().systemReady();
-                } catch (Throwable ignored) {}
                 try { core.installGms(0); } catch (Throwable ignored) {}
                 if (!core.isInstalled(pkg, 0)) {
                     var res = core.installPackageAsUser(outFile, 0);
+                    if (res == null || !res.success) {
+                        String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
+                        runOnUiThread(() -> Toast.makeText(this, "Erro na nuvem: " + erro, Toast.LENGTH_LONG).show());
+                        return;
+                    }
+                }
+                runOnUiThread(() -> {
+                    Toast.makeText(this, "Abrindo " + pkg + "...", Toast.LENGTH_SHORT).show();
+                    core.launchApk(pkg, 0);
+                });
 
                     
                     if (res == null || !res.success) {
