@@ -855,21 +855,10 @@ public class MainActivity extends Activity {
                     Toast.makeText(this, "Abrindo " + pkg + "...", Toast.LENGTH_SHORT).show();
                     core.launchApk(pkg, 0);
                 });
-
-                    
-                    if (res == null || !res.success) {
-                        String erro = (res != null && res.msg != null) ? res.msg : "Falha na sandbox";
-                        runOnUiThread(() -> Toast.makeText(this, "Erro na nuvem: " + erro, Toast.LENGTH_LONG).show());
-                        return;
-                    }
-                }
-                runOnUiThread(() -> {
-                    Toast.makeText(this, "Abrindo " + pkg + "...", Toast.LENGTH_SHORT).show();
-                    core.launchApk(pkg, 0);
-                });
-            } catch (Throwable e) {
+                        } catch (Throwable e) {
                 runOnUiThread(() -> Toast.makeText(this, "Erro interno: " + e.getMessage(), Toast.LENGTH_LONG).show());
             }
         }).start();
     }
 }
+
