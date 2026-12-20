@@ -2,12 +2,13 @@ package com.moraes.mods;
 
 import android.app.Application;
 import android.content.Context;
+import android.util.Log;
 import top.niunaijun.blackbox.BlackBoxCore;
 import top.niunaijun.blackbox.app.configuration.ClientConfiguration;
-import top.niunaijun.blackbox.core.system.user.BUserManagerService;
-import top.niunaijun.blackbox.core.system.pm.BPackageManagerService;
 
 public class App extends Application {
+    private static final String TAG = "MoraesModsApp";
+
     @Override
     protected void attachBaseContext(Context base) {
         super.attachBaseContext(base);
@@ -23,7 +24,9 @@ public class App extends Application {
                     return true;
                 }
             });
-        } catch (Throwable ignored) {}
+        } catch (Throwable e) {
+            Log.e(TAG, "Erro no doAttachBaseContext", e);
+        }
     }
 
     @Override
@@ -31,10 +34,8 @@ public class App extends Application {
         super.onCreate();
         try {
             BlackBoxCore.get().doCreate();
-        } catch (Throwable ignored) {}
-        if (BlackBoxCore.get().isServerProcess()) {
-            try { BUserManagerService.get().systemReady(); } catch (Throwable ignored) {}
-            try { BPackageManagerService.get().systemReady(); } catch (Throwable ignored) {}
+        } catch (Throwable e) {
+            Log.e(TAG, "Erro no doCreate", e);
         }
     }
 }
