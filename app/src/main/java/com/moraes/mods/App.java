@@ -15,17 +15,20 @@ public class App extends Application {
                 public String getHostPackageName() {
                     return base.getPackageName();
                 }
+
+                @Override
+                public boolean isEnableDaemonService() {
+                    return true;
+                }
             });
         } catch (Throwable ignored) {}
     }
 
-        @Override
+    @Override
     public void onCreate() {
         super.onCreate();
         try {
             BlackBoxCore.get().doCreate();
-            BlackBoxCore.get().installGms(0);
         } catch (Throwable ignored) {}
     }
-    
 }
