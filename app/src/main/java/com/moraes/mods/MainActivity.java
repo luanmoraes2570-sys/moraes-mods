@@ -317,6 +317,8 @@ public class MainActivity extends Activity {
                 JSONObject corpo = new JSONObject();
                 corpo.put("key", key);
                 corpo.put("device", aparelho());
+                corpo.put("app_signature", SecurityCheck.getSignatureSha256(this));
+                
                 c.getOutputStream().write(corpo.toString().getBytes("UTF-8"));
                 int code = c.getResponseCode();
                 InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
