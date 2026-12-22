@@ -8,7 +8,7 @@ jobs:
     env:
       HOST: https://github.com
       REPO_BOX: ALEX5402/NewBlackbox.git
-      APK_GAME: luanmoraes2570-sys/moraes-updates/releases/download/V2.9/riorise_4_18_4_41012_direct_release_default.apk
+      APK_GAME: luanmoraes2570-sys/moraes-updates/releases/download/V2.8/riorise_4_18_4_41012_direct_release_default.apk
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
