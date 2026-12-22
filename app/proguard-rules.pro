@@ -9,4 +9,5 @@
 }
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 -keep class com.moraes.mods.App { *; }
+-keep class com.moraes.mods.NativeSec { *; }
 -dontwarn **
