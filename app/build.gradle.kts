@@ -16,9 +16,9 @@ android {
         getByName("debug") {
             storeFile = file("moraes.keystore")
             storeType = "pkcs12"
-            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "moraes123"
-            keyAlias = System.getenv("KEY_ALIAS") ?: "moraes"
-            keyPassword = System.getenv("KEY_PASSWORD") ?: "moraes123"
+            storePassword = System.getenv("KEYSTORE_PASSWORD")
+            keyAlias = System.getenv("KEY_ALIAS")
+            keyPassword = System.getenv("KEY_PASSWORD")
         }
     }
 
