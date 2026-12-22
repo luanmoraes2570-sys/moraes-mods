@@ -1,4 +1,3 @@
-```cpp
 #include <jni.h>
 #include <unistd.h>
 #include <pthread.h>
@@ -210,4 +209,3 @@ Java_com_moraes_mods_NativeSec_enforce(JNIEnv* env, jclass, jobject context) {
     }
     startWatchdog();
 }
-```
