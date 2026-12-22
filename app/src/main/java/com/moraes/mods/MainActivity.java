@@ -349,6 +349,7 @@ public class MainActivity extends Activity {
             case "expired": return "Chave expirada";
             case "other_device": return "Essa chave já está em uso em outro aparelho";
             case "network": return "Sem conexão com o servidor";
+           case "banned": return "Acesso bloqueado por alteração no app";
             default: return "Não foi possível entrar";
         }
     }
@@ -360,6 +361,9 @@ public class MainActivity extends Activity {
         diasRestantes = r.optInt("days", 0);
         sp.edit().putString("key", key).putString("seller", vendedor)
                 .putString("exp", expira).apply();
+                String sess = r.optString("session", "");
+        if (!sess.isEmpty()) sp.edit().putString("session", sess).apply();
+        
     }
 
     int diasLocal(String exp) {
