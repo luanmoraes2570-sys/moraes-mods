@@ -34,8 +34,8 @@ jobs:
       - name: Build
         run: |
           yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
-          gradle assembleDebug --console=plain
+          gradle assembleRelease --console=plain
       - uses: actions/upload-artifact@v4
         with:
           name: MoraesMods-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: app/build/outputs/apk/release/app-release.apk
