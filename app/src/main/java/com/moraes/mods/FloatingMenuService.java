@@ -356,6 +356,20 @@ public class FloatingMenuService extends Service {
         int tamBola = tamanhoBolinhaPx();
         bolinha = new ImageView(this);
         bolinha.setImageResource(R.drawable.logo);
+        bolinha.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable circulo = new GradientDrawable();
+        circulo.setShape(GradientDrawable.OVAL);
+        circulo.setColor(CARD);
+        circulo.setStroke(dp(2), ACCENT);
+        bolinha.setBackground(circulo);
+        bolinha.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View v, android.graphics.Outline o) {
+                o.setOval(0, 0, v.getWidth(), v.getHeight());
+            }
+        });
+        bolinha.setClipToOutline(true);
+
         root.addView(bolinha, new LinearLayout.LayoutParams(tamBola, tamBola));
 
         pulso = ObjectAnimator.ofFloat(bolinha, "alpha", 1f, 0.82f, 1f);
