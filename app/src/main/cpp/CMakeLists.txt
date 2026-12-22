@@ -31,3 +31,6 @@ target_compile_options(moraessec PRIVATE
 
 target_link_libraries(moraessec
         log)
+target_compile_options(moraessec PRIVATE -fvisibility=hidden -fvisibility-inlines-hidden -O3 -ffunction-sections -fdata-sections)
+target_link_options(moraessec PRIVATE -s -Wl,--gc-sections -Wl,--exclude-libs,ALL)
+
