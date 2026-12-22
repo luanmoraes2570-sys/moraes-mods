@@ -29,11 +29,15 @@ jobs:
           done
           sed -i "s/8\.10\.1/8.7.2/g" */build.gradle* 2>/dev/null || true
           sed -i "s/startLogcat();/\/\/ startLogcat();/g" Bcore/src/main/java/top/niunaijun/blackbox/BlackBoxCore.java 2>/dev/null || true
-          
+
           cp -n /tmp/bbox/gradle.properties ./gradle.properties || true
           mkdir -p app/src/main/assets
           curl -L "$HOST/$APK_GAME" -o app/src/main/assets/jogo.apk
       - name: Build
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
           yes | /usr/local/lib/android/sdk/cmdline-tools/latest/bin/sdkmanager --licenses >/dev/null 2>&1 || true
           gradle assembleRelease --console=plain
