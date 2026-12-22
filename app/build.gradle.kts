@@ -27,7 +27,7 @@ android {
         minSdk = 29
         targetSdk = 33
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "25").toInt()
-        versionName = "2.7"
+        versionName = "2.9"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
