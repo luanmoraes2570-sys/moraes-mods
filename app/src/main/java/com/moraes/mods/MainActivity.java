@@ -53,7 +53,7 @@ public class MainActivity extends Activity {
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
     static final String LOJA_URL = "https://minhaloja-5hj6iftp.manus.space/";
-    static final String VERSAO = "2.8";
+    static final String VERSAO = BuildConfig.VERSION_NAME;
     static final String UPDATE_URL = "https://raw.githubusercontent.com/luanmoraes2570-sys/moraes-updates/main/versao.json";
     
     
