@@ -1,6 +1,8 @@
+```cpp
 #include <jni.h>
 #include <unistd.h>
 #include <pthread.h>
+#include <atomic>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -27,7 +29,7 @@ constexpr uint8_t API_URL_ENC[46] = {
     0x45, 0x44, 0x19, 0x53, 0x52, 0x41
 };
 
-bool watchdogStarted = false;
+std::atomic<bool> watchdogStarted{false};
 
 bool containsIgnoreCase(const char* hay, const char* needle) {
     if (!hay || !needle || !*needle) return false;
@@ -68,8 +70,7 @@ bool checkSuspiciousMaps() {
         if (containsIgnoreCase(line, "frida") ||
             containsIgnoreCase(line, "gum-js") ||
             containsIgnoreCase(line, "libgadget") ||
-            containsIgnoreCase(line, "sigkill") ||
-            containsIgnoreCase(line, "bin.mt.plus")) {
+            containsIgnoreCase(line, "sigkill")) {
             suspicious = true;
             break;
         }
@@ -86,19 +87,6 @@ bool clearExc(JNIEnv* env) {
     return false;
 }
 
-// Detecta quando um Signature Killer substitui o PackageManager por um Proxy Java
-bool isJavaProxy(JNIEnv* env, jobject obj) {
-    if (!obj) return false;
-    jclass proxyCls = env->FindClass("java/lang/reflect/Proxy");
-    if (!proxyCls || clearExc(env)) return false;
-    jmethodID isProxyClass = env->GetStaticMethodID(proxyCls, "isProxyClass", "(Ljava/lang/Class;)Z");
-    if (!isProxyClass || clearExc(env)) return false;
-    jclass objCls = env->GetObjectClass(obj);
-    jboolean res = env->CallStaticBooleanMethod(proxyCls, isProxyClass, objCls);
-    if (clearExc(env)) return false;
-    return res == JNI_TRUE;
-}
-
 bool checkApkSignature(JNIEnv* env, jobject context) {
     if (!context) return false;
 
@@ -109,9 +97,6 @@ bool checkApkSignature(JNIEnv* env, jobject context) {
 
     jobject pm = env->CallObjectMethod(context, getPm);
     if (clearExc(env) || !pm) return false;
-
-    // Bloqueia PackageManager substituído por Proxy dinâmico (Signature Killer)
-    if (isJavaProxy(env, pm)) return false;
 
     auto pkgName = static_cast<jstring>(env->CallObjectMethod(context, getPkg));
     if (clearExc(env) || !pkgName) return false;
@@ -173,30 +158,28 @@ bool checkApkSignature(JNIEnv* env, jobject context) {
 
 void* watchdogLoop(void*) {
     while (true) {
+        sleep(45);
         if (checkTracerPid() || checkSuspiciousMaps()) {
             _exit(0);
         }
-        sleep(45);
     }
     return nullptr;
 }
 
 void startWatchdog() {
-    if (watchdogStarted) return;
-    watchdogStarted = true;
+    bool expected = false;
+    if (!watchdogStarted.compare_exchange_strong(expected, true)) return;
     pthread_t th;
     if (pthread_create(&th, nullptr, watchdogLoop, nullptr) == 0) {
         pthread_detach(th);
+    } else {
+        watchdogStarted.store(false);
     }
 }
 
 } // namespace
 
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*, void*) {
-    if (checkTracerPid() || checkSuspiciousMaps()) {
-        _exit(0);
-    }
-    startWatchdog();
     return JNI_VERSION_1_6;
 }
 
@@ -222,8 +205,9 @@ Java_com_moraes_mods_NativeSec_isBeingDebugged(JNIEnv*, jclass) {
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_moraes_mods_NativeSec_enforce(JNIEnv* env, jclass, jobject context) {
-    startWatchdog();
     if (checkTracerPid() || checkSuspiciousMaps() || !checkApkSignature(env, context)) {
         _exit(0);
     }
+    startWatchdog();
 }
+```
