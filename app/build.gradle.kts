@@ -8,7 +8,7 @@ android {
     namespace = "com.moraes.mods"
     compileSdk = 35
     androidResources {
-    noCompress += "apk"
+        noCompress += "apk"
     }
     if (ndkLocal != null) ndkPath = ndkLocal else ndkVersion = "27.2.12479018"
 
@@ -16,9 +16,9 @@ android {
         getByName("debug") {
             storeFile = file("moraes.keystore")
             storeType = "pkcs12"
-            storePassword = "moraes123"
-            keyAlias = "moraes"
-            keyPassword = "moraes123"
+            storePassword = System.getenv("KEYSTORE_PASSWORD") ?: "moraes123"
+            keyAlias = System.getenv("KEY_ALIAS") ?: "moraes"
+            keyPassword = System.getenv("KEY_PASSWORD") ?: "moraes123"
         }
     }
 
@@ -27,7 +27,7 @@ android {
         minSdk = 29
         targetSdk = 33
         versionCode = (System.getenv("GITHUB_RUN_NUMBER") ?: "25").toInt()
-        versionName = "2.5"
+        versionName = "2.7"
 
         ndk {
             abiFilters += listOf("arm64-v8a")
@@ -53,7 +53,12 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
         getByName("release") {
-            isMinifyEnabled = false
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
             signingConfig = signingConfigs.getByName("debug")
         }
     }
@@ -80,4 +85,3 @@ dependencies {
     // API do Xposed - so pra compilar. Em runtime
     compileOnly(files("libs/api-82.jar"))
 }
-
