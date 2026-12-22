@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
-    
+
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -10,9 +10,11 @@
     <application
         android:name=".App"
         android:label="Moraes Mods"
+        android:icon="@drawable/logo"
+        android:roundIcon="@drawable/logo"
         android:usesCleartextTraffic="true"
         android:extractNativeLibs="true"
-        tools:replace="android:label,android:usesCleartextTraffic,android:extractNativeLibs">
+        tools:replace="android:label,android:icon,android:roundIcon,android:usesCleartextTraffic,android:extractNativeLibs">
 
         <activity
             android:name=".MainActivity"
