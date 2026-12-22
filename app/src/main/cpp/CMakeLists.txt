@@ -18,3 +18,16 @@ target_compile_options(moraesspoof PRIVATE
 target_link_libraries(moraesspoof
         log
         dl)
+
+add_library(moraessec SHARED
+        moraessec.cpp)
+
+target_compile_options(moraessec PRIVATE
+        -O2
+        -fvisibility=hidden
+        -fno-exceptions
+        -Wall
+        -Wno-unused-parameter)
+
+target_link_libraries(moraessec
+        log)
