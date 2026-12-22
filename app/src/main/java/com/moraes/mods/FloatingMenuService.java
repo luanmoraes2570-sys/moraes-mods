@@ -268,6 +268,54 @@ public class FloatingMenuService extends Service {
         } catch (Exception ignored) {
         }
         infoDias.setText("Dias: " + dias);
+                validarSessaoServidor();
+        
+    }
+    private boolean sessaoChecada = false;
+
+    void validarSessaoServidor() {
+        if (sessaoChecada) return;
+        sessaoChecada = true;
+        final SharedPreferences sp = getSharedPreferences("k", MODE_PRIVATE);
+        final String sess = sp.getString("session", "");
+        if (sess == null || sess.isEmpty()) {
+            stopSelf();
+            return;
+        }
+        final String devId = android.provider.Settings.Secure.getString(
+                getContentResolver(), android.provider.Settings.Secure.ANDROID_ID);
+        final String dev = devId == null ? "desconhecido" : devId;
+        final String sig = SecurityCheck.getSignatureSha256(this);
+        new Thread(() -> {
+            boolean ok = false;
+            try {
+                java.net.HttpURLConnection c = (java.net.HttpURLConnection)
+                        new java.net.URL("https://moraes-keys.luanmoraes2570.workers.dev/api/verifySession").openConnection();
+                c.setRequestMethod("POST");
+                c.setConnectTimeout(10000);
+                c.setReadTimeout(10000);
+                c.setRequestProperty("Content-Type", "application/json");
+                c.setDoOutput(true);
+                org.json.JSONObject corpo = new org.json.JSONObject();
+                corpo.put("session", sess);
+                corpo.put("device", dev);
+                corpo.put("app_signature", sig);
+                c.getOutputStream().write(corpo.toString().getBytes("UTF-8"));
+                int code = c.getResponseCode();
+                java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[1024];
+                int n;
+                while (in != null && (n = in.read(buf)) > 0) out.write(buf, 0, n);
+                org.json.JSONObject resp = new org.json.JSONObject(out.toString("UTF-8"));
+                ok = resp.optBoolean("ok", false);
+            } catch (Exception e) {
+                ok = false;
+            }
+            if (!ok) {
+                new android.os.Handler(android.os.Looper.getMainLooper()).post(this::stopSelf);
+            }
+        }).start();
     }
 
     void reajustar() {
