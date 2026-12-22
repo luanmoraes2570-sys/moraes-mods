@@ -1,0 +1,7 @@
+-keep class com.moraes.mods.App { *; }
+-keep class com.moraes.mods.MainActivity { *; }
+-keep class com.moraes.mods.FloatingMenuService { *; }
+-keep class com.moraes.mods.ApkProvider { *; }
+-keep class top.niunaijun.blackbox.** { *; }
+-dontwarn top.niunaijun.blackbox.**
+-keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
