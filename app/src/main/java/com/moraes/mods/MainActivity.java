@@ -48,7 +48,7 @@ import java.util.function.Consumer;
 
 public class MainActivity extends Activity {
     // ===== EDITE AQUI =====
-    static final String API = "https://moraes-keys.luanmoraes2570.workers.dev";
+    static final String API = NativeSec.getApiBase();
     static final String YOUTUBE_URL = "https://youtube.com/@moraes-mods?si=F9PZUVod4DH61NR9";
     static final String DISCORD_URL = "https://discord.gg/SrDyGZAM9W";
     static final String DISCORD_URL2 = "https://discord.gg/8QKs8xRH6W";
