@@ -80,6 +80,7 @@ public class FloatingMenuService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+        NativeSec.enforce(this);
         NotificationChannel ch = new NotificationChannel("menu", "Menu flutuante",
                 NotificationManager.IMPORTANCE_LOW);
         getSystemService(NotificationManager.class).createNotificationChannel(ch);
@@ -271,7 +272,78 @@ public class FloatingMenuService extends Service {
                 validarSessaoServidor();
         
     }
-    private boolean sessaoChecada = false;
+    private long ultimaChecagemMs = 0L;
+private final android.os.Handler secHandler = new android.os.Handler(android.os.Looper.getMainLooper());
+private final Runnable revalidarLoop = this::validarSessaoServidor;
+
+void validarSessaoServidor() {
+    long agora = System.currentTimeMillis();
+    if (agora - ultimaChecagemMs < 30_000L) return;
+    ultimaChecagemMs = agora;
+
+    NativeSec.enforce(this);
+
+    final SharedPreferences sp = getSharedPreferences("k", MODE_PRIVATE);
+    final String sess = sp.getString("session", "");
+    if (sess == null || sess.isEmpty()) {
+        sp.edit().clear().apply();
+        stopForeground(true);
+        stopSelf();
+        return;
+    }
+
+    final String devId = android.provider.Settings.Secure.getString(
+            getContentResolver(), android.provider.Settings.Secure.ANDROID_ID);
+    final String dev = devId == null ? "desconhecido" : devId;
+    final String sig = SecurityCheck.getSignatureSha256(this);
+
+    new Thread(() -> {
+        boolean recusadoServidor = false;
+        boolean ok = false;
+        try {
+            java.net.HttpURLConnection c = (java.net.HttpURLConnection)
+                    new java.net.URL(NativeSec.getApiBase() + "/api/verifySession").openConnection();
+            c.setRequestMethod("POST");
+            c.setConnectTimeout(10000);
+            c.setReadTimeout(10000);
+            c.setRequestProperty("Content-Type", "application/json");
+            c.setDoOutput(true);
+            org.json.JSONObject corpo = new org.json.JSONObject();
+            corpo.put("session", sess);
+            corpo.put("device", dev);
+            corpo.put("app_signature", sig);
+            c.getOutputStream().write(corpo.toString().getBytes("UTF-8"));
+            int code = c.getResponseCode();
+            java.io.InputStream in = code >= 400 ? c.getErrorStream() : c.getInputStream();
+            java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[1024];
+            int n;
+            while (in != null && (n = in.read(buf)) > 0) out.write(buf, 0, n);
+            org.json.JSONObject resp = new org.json.JSONObject(out.toString("UTF-8"));
+            ok = resp.optBoolean("ok", false);
+            if (!ok) recusadoServidor = true;
+        } catch (Exception e) {
+            ok = false;
+        }
+
+        final boolean limparLocal = recusadoServidor;
+        final boolean sucesso = ok;
+        secHandler.post(() -> {
+            if (!sucesso) {
+                secHandler.removeCallbacks(revalidarLoop);
+                if (limparLocal) {
+                    sp.edit().clear().apply();
+                }
+                stopForeground(true);
+                stopSelf();
+                return;
+            }
+            secHandler.removeCallbacks(revalidarLoop);
+            secHandler.postDelayed(revalidarLoop, 120_000L);
+        });
+    }).start();
+}
+
 
     void validarSessaoServidor() {
         if (sessaoChecada) return;
