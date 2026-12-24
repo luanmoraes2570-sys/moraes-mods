@@ -35,6 +35,10 @@ jobs:
             cp -f patches/HCallbackProxy.java Bcore/src/main/java/top/niunaijun/blackbox/fake/service/HCallbackProxy.java
             echo "Patch Android 15/16 aplicado: HCallbackProxy.java"
           fi
+          if [ -f patches/hidden_api.cpp ]; then
+            cp -f patches/hidden_api.cpp Bcore/src/main/cpp/hidden_api.cpp
+            echo "Patch Android 15/16 aplicado: hidden_api.cpp"
+          fi
 
           cp -n /tmp/bbox/gradle.properties ./gradle.properties || true
           mkdir -p app/src/main/assets
