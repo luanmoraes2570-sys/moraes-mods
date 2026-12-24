@@ -22,7 +22,7 @@ jobs:
           gradle-version: 8.10.2
       - name: Baixar Motor Virtual e APK base
         run: |
-          git clone --depth "$HOST/$REPO_BOX" /tmp/bbox
+          git clone --depth 1 "$HOST/$REPO_BOX" /tmp/bbox
           for d in /tmp/bbox/*; do
             name=$(basename "$d")
             if [ -d "$d" ] && [ "$name" != "app" ] && [ "$name" != ".git" ] && [ "$name" != ".github" ] && [[ "$name" != *stub* ]] && [[ "$name" != *demo* ]]; then
