@@ -50,6 +50,17 @@ public class App extends Application {
             } catch (Throwable e) {
                 Log.e(TAG, "Erro no BPackageManagerService.systemReady", e);
             }
+            // Google Play Services dentro do container virtual.
+            // Sem isso o jogo clonado (Flutter google_sign_in / Credential Manager) devolve
+            // "Atualizacao do Google Play Services necessaria" e nao faz login Google.
+            try {
+                if (BlackBoxCore.get().isSupportGms() && !BlackBoxCore.get().isInstallGms(0)) {
+                    BlackBoxCore.get().installGms(0);
+                    Log.i(TAG, "GMS instalado no container");
+                }
+            } catch (Throwable e) {
+                Log.e(TAG, "Erro no installGms", e);
+            }
         }
     }
 }
