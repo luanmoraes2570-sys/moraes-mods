@@ -10,11 +10,15 @@
 -keepattributes *Annotation*,Signature,InnerClasses,EnclosingMethod
 -keep class com.moraes.mods.App { *; }
 -keep class com.moraes.mods.NativeSec { *; }
+-keep class com.moraes.mods.MainActivity { *; }
+-keep class com.moraes.mods.FloatingMenuService { *; }
+-keep class com.moraes.mods.BuildConfig { *; }
 
 -assumenosideeffects class android.util.Log {
     public static int v(...);
     public static int d(...);
     public static int i(...);
+    public static int w(...);
 }
 
 -dontwarn **
@@ -23,10 +27,3 @@
 -obfuscationdictionary dict.txt
 -classobfuscationdictionary dict.txt
 -packageobfuscationdictionary dict.txt
-
--assumenosideeffects class android.util.Log {
-    public static int v(...);
-    public static int d(...);
-    public static int i(...);
-    public static int w(...);
-}
