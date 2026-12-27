@@ -210,6 +210,18 @@ Java_com_moraes_mods_NativeSec_isBeingDebugged(JNIEnv*, jclass) {
     return (checkTracerPid() || checkSuspiciousMaps()) ? JNI_TRUE : JNI_FALSE;
 }
 
+extern "C" JNIEXPORT void JNICALL
+Java_com_moraes_mods_NativeSec_enforce(JNIEnv* env, jclass, jobject context) {
+    disableDump();
+    if (checkTracerPid() || checkSuspiciousMaps()) {
+        _exit(0);
+    }
+    if (!checkApkSignature(env, context)) {
+        _exit(0);
+    }
+    startWatchdog();
+}
+
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM*, void*) {
     disableDump();
     return JNI_VERSION_1_6;
