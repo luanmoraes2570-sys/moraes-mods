@@ -307,7 +307,7 @@ public class MainActivity extends Activity {
         new Thread(() -> {
             JSONObject r;
             try {
-                HttpURLConnection c = (HttpURLConnection) new URL(API + "/api/check").openConnection();
+                 HttpURLConnection c = (HttpURLConnection) SecureEndpoint.validate(API + "/api/check").openConnection();
                 c.setRequestMethod("POST");
                 c.setConnectTimeout(10000);
                 c.setReadTimeout(10000);
