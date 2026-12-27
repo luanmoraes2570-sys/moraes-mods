@@ -5,13 +5,12 @@
             <certificates src="system" />
         </trust-anchors>
     </base-config>
+
     <domain-config cleartextTrafficPermitted="false">
-        <domain includeSubdomains="true">luanmoraes2570.workers.dev</domain>
-        <pin-set expiration="2028-12-31">
-            <!-- Let's Encrypt ISRG Root X1 -->
-            <pin digest="SHA-256">C5+lpZ7tcVwmwQIMcRtPbsQtWLABXhQzejna0wHFr8M=</pin>
-            <!-- Let's Encrypt ISRG Root X2 (backup) -->
-            <pin digest="SHA-256">diGVwiVYbubAI3RW4hB9xU8e/CH2GnkuvVFZE8zmgzI=</pin>
+        <domain includeSubdomains="false">moraes-keys.luanmoraes2570.workers.dev</domain>
+        <pin-set expiration="2027-12-27">
+            <!-- Pin principal do certificado do Worker (confira 0/O e 1/l direto no Termux) -->
+            <pin digest="SHA-256">edDueEc206RFH6kJVmB3Hz6LC8C1kUGkueQ/4ttWfJg=</pin>
         </pin-set>
     </domain-config>
 </network-security-config>
