@@ -9,7 +9,8 @@ import java.security.spec.X509EncodedKeySpec;
 import java.util.Arrays;
 
 public final class ResponseVerifier {
-    private static final String PUBLIC_KEY_B64 = "COLE_SUA_CHAVE_AQUI";
+    private static final String PUBLIC_KEY_B64 = "echo
+MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEk70PzsUK2slOtu4XZSbCWUcgXzuhECpzkny1eeV1JOEutq4HcNDj56iAZao8ok8SbgmiiqvJAv2FKw0+4OJdvQ==";
 
     private ResponseVerifier() {}
 
