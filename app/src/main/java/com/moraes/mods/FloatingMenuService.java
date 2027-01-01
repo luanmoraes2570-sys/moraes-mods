@@ -15,6 +15,8 @@ import android.graphics.PixelFormat;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.os.IBinder;
+import android.provider.Settings;
+import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -53,7 +55,11 @@ public class FloatingMenuService extends Service {
     TextView tituloTopo;
     TextView faixaTopo;
     ObjectAnimator pulso;
-
+    int projCode = 0;
+    Intent projData = null;
+    RioRiseAutoNavigator autoNav;
+    ScreenCapture screenCap;
+    int farmsAtivos = 0;
     int dp(int v) {
         return (int) (v * getResources().getDisplayMetrics().density);
     }
@@ -82,6 +88,10 @@ public class FloatingMenuService extends Service {
 
     @Override
     public int onStartCommand(Intent intent, int flags, int startId) {
+                if (intent != null && intent.hasExtra("proj_data")) {
+            projCode = intent.getIntExtra("proj_code", 0);
+            projData = intent.getParcelableExtra("proj_data");
+                }
         NativeSec.enforce(this);
         NotificationChannel ch = new NotificationChannel("menu",
                 T("Menu flutuante", "Floating menu", "Menú flotante", "Menu flottant", "Menu mengambang"),
@@ -289,10 +299,46 @@ public class FloatingMenuService extends Service {
         corpo.setOrientation(LinearLayout.VERTICAL);
         corpo.setPadding(dp(4), dp(2), dp(4), dp(2));
         corpo.setVisibility(View.GONE);
-        for (String o : opcoes) {
-            if (o.endsWith("#")) corpo.addView(opcaoNivel(nomeFuncao(o.substring(0, o.length() - 1))));
-            else corpo.addView(opcao(nomeFuncao(o)));
+                for (final String o : opcoes) {
+            if (o.endsWith("#")) {
+                corpo.addView(opcaoNivel(nomeFuncao(o.substring(0, o.length() - 1))));
+            } else {
+                final Switch sw = opcao(nomeFuncao(o));
+                if (o.startsWith("farm_")) {
+                    sw.setOnCheckedChangeListener((btn, ligado) -> {
+                        if (ligado) {
+                            if (!acessibilidadeAtiva()) {
+                                sw.setChecked(false);
+                                Toast.makeText(this, "Ative o Moraes Mods na Acessibilidade!", Toast.LENGTH_LONG).show();
+                                Intent i = new Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS);
+                                i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                                startActivity(i);
+                                return;
+                            }
+                            if (projData == null) {
+                                sw.setChecked(false);
+                                Toast.makeText(this, "Reinicie pelo app e aceite a captura de tela!", Toast.LENGTH_LONG).show();
+                                return;
+                            }
+                            farmsAtivos++;
+                            if (farmsAtivos == 1) {
+                                if (autoNav == null) autoNav = new RioRiseAutoNavigator(this);
+                                if (screenCap == null) screenCap = new ScreenCapture(this, autoNav);
+                                screenCap.start(projCode, projData);
+                            }
+                        } else {
+                            if (farmsAtivos > 0) farmsAtivos--;
+                            if (farmsAtivos == 0 && screenCap != null) {
+                                screenCap.stop();
+                            }
+                        }
+                        avisarStatus(nomeFuncao(o), ligado);
+                    });
+                }
+                corpo.addView(sw);
+            }
         }
+
 
         cab.setOnClickListener(v -> {
             boolean abrir = corpo.getVisibility() != View.VISIBLE;
@@ -642,6 +688,7 @@ void validarSessaoServidor() {
 
     @Override
     public void onDestroy() {
+        if (screenCap != null) screenCap.stop();
         secHandler.removeCallbacks(revalidarLoop);
         if (pulso != null) {
             pulso.cancel();
@@ -660,5 +707,21 @@ void validarSessaoServidor() {
     @Override
     public IBinder onBind(Intent intent) {
         return null;
+    }
+        boolean acessibilidadeAtiva() {
+        String esperado = getPackageName() + "/" + FarmAccess.class.getName();
+        int ligado = 0;
+        try {
+            ligado = Settings.Secure.getInt(getContentResolver(), Settings.Secure.ACCESSIBILITY_ENABLED);
+        } catch (Settings.SettingNotFoundException ignored) {}
+        if (ligado != 1) return false;
+        String ativos = Settings.Secure.getString(getContentResolver(), Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES);
+        if (ativos == null) return false;
+        TextUtils.SimpleStringSplitter splitter = new TextUtils.SimpleStringSplitter(':');
+        splitter.setString(ativos);
+        while (splitter.hasNext()) {
+            if (splitter.next().equalsIgnoreCase(esperado)) return true;
+        }
+        return false;
     }
 }
