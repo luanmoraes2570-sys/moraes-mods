@@ -4,6 +4,8 @@ import android.animation.ObjectAnimator;
 import android.animation.ValueAnimator;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.Context;
+import android.media.projection.MediaProjectionManager;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -617,6 +619,19 @@ public class MainActivity extends Activity {
         pararFlutuar();
         super.onDestroy();
     }
+        @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode == 9001) {
+            Intent svc = new Intent(this, FloatingMenuService.class);
+            if (resultCode == RESULT_OK && data != null) {
+                svc.putExtra("proj_code", resultCode);
+                svc.putExtra("proj_data", data);
+            }
+            startForegroundService(svc);
+            instalarJogoEmbutido();
+        }
+    }
 
     // ---------- telas ----------
     void mostrarAbertura() {
@@ -820,8 +835,14 @@ public class MainActivity extends Activity {
                         Uri.parse("package:" + getPackageName())));
                 return;
             }
+                    MediaProjectionManager mpm = (MediaProjectionManager) getSystemService(Context.MEDIA_PROJECTION_SERVICE);
+        if (mpm != null) {
+            startActivityForResult(mpm.createScreenCaptureIntent(), 9001);
+        } else {
             startForegroundService(new Intent(this, FloatingMenuService.class));
             instalarJogoEmbutido();
+        }
+                    
         })));
 
         l.addView(linha(14,
