@@ -25,6 +25,11 @@ public class App extends Application {
                 public boolean isEnableDaemonService() {
                     return true;
                 }
+
+                @Override
+                public boolean isEnableGms() {
+                    return true;
+                }
             });
         } catch (Throwable e) {
             Log.e(TAG, "Erro no doAttachBaseContext", e);
