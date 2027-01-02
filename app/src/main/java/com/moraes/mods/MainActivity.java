@@ -932,15 +932,28 @@ public class MainActivity extends Activity {
         }
     }
 
-    void garantirGms() {
+        void garantirGms() {
         try {
             var core = top.niunaijun.blackbox.BlackBoxCore.get();
-            if (core.isSupportGms() && !core.isInstallGms(0)) {
-                core.installGms(0);
+            boolean suporte = core.isSupportGms();
+            boolean instalado = core.isInstallGms(0);
+            if (!suporte) {
+                runOnUiThread(() -> Toast.makeText(this, "GMS: não suportado neste aparelho", Toast.LENGTH_LONG).show());
+                return;
             }
-        } catch (Throwable ignored) {
+            if (!instalado) {
+                var res = core.installGms(0);
+                boolean ok = res != null && res.success;
+                String msg = ok ? "GMS instalado!" : "Falha GMS: " + (res != null ? res.msg : "null");
+                runOnUiThread(() -> Toast.makeText(this, msg, Toast.LENGTH_LONG).show());
+            } else {
+                runOnUiThread(() -> Toast.makeText(this, "GMS: já instalado (user 0)", Toast.LENGTH_SHORT).show());
+            }
+        } catch (Throwable e) {
+            runOnUiThread(() -> Toast.makeText(this, "Erro GMS: " + e.getMessage(), Toast.LENGTH_LONG).show());
         }
     }
+
 
                     void instalarJogoEmbutido() {
         var core = top.niunaijun.blackbox.BlackBoxCore.get();
